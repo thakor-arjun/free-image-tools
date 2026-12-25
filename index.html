@@ -4,191 +4,160 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free PDF, Image &amp; Excel Tools - THAKOR ARJUN</title>
-<link rel="icon" type="image/png" href="./logo.png" />  
- <link rel="canonical" href="https://thakor-arjun.github.io/free-image-tools/" />
-<meta property="og:url" content="https://thakor-arjun.github.io/free-image-tools/" />
+  <meta name="description" content="Free browser-based PDF, image, OCR, and Excel tools by THAKOR ARJUN. 100% client-side processing — fast, free, and private." />
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f4f5f7;
-      color: #1f2937;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    .nav {
-      background: #ffffff;
-      border-bottom: 1px solid #e5e7eb;
-      padding: 0 24px;
-      height: 62px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .brand {
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 18px;
-      color: #111827;
-      white-space: nowrap;
-    }
-    .brand span { color: #e5322d; }
-    .links a {
-      text-decoration: none;
-      color: #e5322d;
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .wrap {
-      flex: 1;
-      max-width: 1120px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 44px 20px 52px;
-    }
-    .hero { text-align: center; margin-bottom: 26px; }
-    h1 { margin: 0 0 10px; font-size: 38px; font-weight: 800; color: #111827; }
-    .sub { margin: 0 auto; max-width: 660px; font-size: 17px; color: #4b5563; line-height: 1.5; }
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin: 0 0 28px;
-    }
-    .filter-btn {
-      background: #ffffff;
-      color: #374151;
-      border: 1px solid #d1d5db;
-      border-radius: 999px;
-      padding: 9px 16px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .filter-btn.active {
-      background: #e5322d;
-      color: #ffffff;
-      border-color: #e5322d;
-    }
-    .section-block { margin-bottom: 30px; }
-    .section-block.hidden { display: none; }
-    .section-title { margin: 0 0 14px; font-size: 17px; font-weight: 800; color: #111827; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 14px;
-    }
-    .card {
-      display: block;
-      text-decoration: none;
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 14px;
-      padding: 18px;
-      color: #111827;
-    }
-    .card:hover { border-color: #e5322d; box-shadow: 0 10px 24px rgba(17, 24, 39, 0.08); }
-    .tag { font-size: 17px; font-weight: 800; color: #e5322d; margin-bottom: 4px; }
-    .file { font-size: 12px; color: #6b7280; font-family: monospace; margin-bottom: 8px; }
-    .desc { font-size: 13px; color: #4b5563; line-height: 1.45; }
-    footer {
-      text-align: center;
-      padding: 18px;
-      font-size: 13px;
-      color: #6b7280;
-      background: #ffffff;
-      border-top: 1px solid #e5e7eb;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f4f5f7; color: #1f2937; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-wrap img { width: 28px; height: 28px; object-fit: contain; }
+    .brand { font-weight: 800; font-size: 20px; color: #dc2626; letter-spacing: 0.02em; }
+    .nav-link { font-weight: 800; font-size: 14px; color: #dc2626; text-decoration: none; letter-spacing: 0.03em; }
+    main { width: 100%; max-width: 1120px; margin: 44px auto 0; padding: 0 24px; flex: 1; }
+    h1 { text-align: center; font-size: clamp(32px, 4.5vw, 48px); margin: 0 0 12px; color: #0f172a; line-height: 1.15; }
+    .sub { text-align: center; color: #4b5563; font-size: 17px; margin: 0 auto 28px; }
+    .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 36px; }
+    .filter-btn { border: 1px solid #e5e7eb; background: #fff; color: #1f2937; padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .filter-btn.active { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .section-title { font-size: 20px; font-weight: 800; color: #0f172a; margin: 28px 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+    .card { display: block; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 20px; text-decoration: none; color: inherit; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .card:hover { border-color: #dc2626; transform: translateY(-2px); }
+    .card-title { font-size: 17px; font-weight: 800; color: #dc2626; margin: 0 0 6px; }
+    .card-file { font-size: 13px; color: #6b7280; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 10px; }
+    .card-desc { font-size: 14px; color: #374151; line-height: 1.5; margin: 0; }
+    footer { margin-top: 48px; padding: 20px 24px; border-top: 1px solid #e5e7eb; background: #fff; text-align: center; font-size: 14px; color: #6b7280; }
+    footer a { margin: 0 10px; color: #374151; text-decoration: none; font-weight: 600; }
+    footer a:hover { color: #dc2626; }
   </style>
 </head>
 <body>
-  <nav class="nav">
-    <a class="brand" href="./" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;">
-  <img src="./logo.png" alt="Thakor Arjun Logo" style="height:40px;width:auto;border-radius:6px;" />
-  <span>THAKOR <span>ARJUN</span></span>
-</a>
-    <div class="links"><a href="./">ALL TOOLS</a></div>
-  </nav>
+  <header>
+    <a class="brand-wrap" href="./">
+      <img src="./logo.png" alt="THAKOR ARJUN logo" onerror="this.style.display='none'" />
+      <span class="brand">THAKOR ARJUN</span>
+    </a>
+    <a class="nav-link" href="./">ALL TOOLS</a>
+  </header>
 
-  <main class="wrap">
-    <div class="hero">
-      <h1>Every tool you need to work with PDFs &amp; images</h1>
-      <p class="sub">Filter by category to open any tool. 100% browser-based &mdash; fast, free, and private.</p>
+  <main>
+    <h1>Every tool you need to work with PDFs &amp; images</h1>
+    <p class="sub">Filter by category to open any tool. 100% browser-based — fast, free, and private.</p>
+
+    <div class="filters" role="tablist" aria-label="Tool categories">
+      <button class="filter-btn active" type="button" data-cat="all">All Tools</button>
+      <button class="filter-btn" type="button" data-cat="pdf-img">PDF &harr; Image Tools</button>
+      <button class="filter-btn" type="button" data-cat="excel">Excel &harr; Image / PDF Tools</button>
+      <button class="filter-btn" type="button" data-cat="img-util">High-Demand Image Utilities</button>
+      <button class="filter-btn" type="button" data-cat="pdf-util">High-Demand PDF Utilities</button>
     </div>
 
-    <div class="filters" id="filters">
-      <button class="filter-btn active" data-cat="all" type="button">All Tools</button>
-      <button class="filter-btn" data-cat="pdf-image" type="button">PDF &harr; Image Tools</button>
-      <button class="filter-btn" data-cat="excel-tools" type="button">Excel &harr; Image / PDF Tools</button>
-      <button class="filter-btn" data-cat="image-utils" type="button">High-Demand Image Utilities</button>
-      <button class="filter-btn" data-cat="pdf-utils" type="button">High-Demand PDF Utilities</button>
-    </div>
-
-    <section class="section-block" data-cat="pdf-image">
+    <section data-section="pdf-img">
       <h2 class="section-title">PDF &harr; Image Tools</h2>
       <div class="grid">
-        <a class="card" href="./pdf-to-jpg.html"><div class="tag">PDF to JPG</div><div class="file">pdf-to-jpg.html</div><div class="desc">Convert PDF pages into high-resolution JPG images.</div></a>
-        <a class="card" href="./jpg-to-pdf.html"><div class="tag">JPG to PDF</div><div class="file">jpg-to-pdf.html</div><div class="desc">Combine JPG images into a clean PDF document.</div></a>
-        <a class="card" href="./png-to-pdf.html"><div class="tag">PNG to PDF</div><div class="file">png-to-pdf.html</div><div class="desc">Convert PNG graphics into PDF pages.</div></a>
-        <a class="card" href="./pdf-to-png.html"><div class="tag">PDF to PNG</div><div class="file">pdf-to-png.html</div><div class="desc">Export PDF pages as lossless PNG files.</div></a>
-        <a class="card" href="./webp-to-jpg.html"><div class="tag">WebP to JPG</div><div class="file">webp-to-jpg.html</div><div class="desc">Convert WebP images into widely supported JPG.</div></a>
-        <a class="card" href="./image-to-webp.html"><div class="tag">Image to WebP</div><div class="file">image-to-webp.html</div><div class="desc">Compress images into lightweight WebP format.</div></a>
+        <a class="card" href="./pdf-to-jpg.html">
+          <div class="card-title">PDF to JPG</div>
+          <div class="card-file">pdf-to-jpg.html</div>
+          <p class="card-desc">Convert PDF pages into high-resolution JPG images.</p>
+        </a>
+        <a class="card" href="./jpg-to-pdf.html">
+          <div class="card-title">JPG to PDF</div>
+          <div class="card-file">jpg-to-pdf.html</div>
+          <p class="card-desc">Combine JPG images into a clean PDF document.</p>
+        </a>
+        <a class="card" href="./png-to-pdf.html">
+          <div class="card-title">PNG to PDF</div>
+          <div class="card-file">png-to-pdf.html</div>
+          <p class="card-desc">Convert PNG graphics into PDF pages.</p>
+        </a>
+        <a class="card" href="./pdf-to-png.html">
+          <div class="card-title">PDF to PNG</div>
+          <div class="card-file">pdf-to-png.html</div>
+          <p class="card-desc">Export PDF pages as lossless PNG files.</p>
+        </a>
+        <a class="card" href="./webp-to-jpg.html">
+          <div class="card-title">WebP to JPG</div>
+          <div class="card-file">webp-to-jpg.html</div>
+          <p class="card-desc">Convert WebP images into widely supported JPG.</p>
+        </a>
+        <a class="card" href="./image-to-webp.html">
+          <div class="card-title">Image to WebP</div>
+          <div class="card-file">image-to-webp.html</div>
+          <p class="card-desc">Compress images into lightweight WebP format.</p>
+        </a>
       </div>
     </section>
 
-    <section class="section-block" data-cat="excel-tools">
+    <section data-section="excel">
       <h2 class="section-title">Excel &harr; Image / PDF Tools</h2>
       <div class="grid">
-        <a class="card" href="./image-to-excel.html"><div class="tag">Image to Excel</div><div class="file">image-to-excel.html</div><div class="desc">Extract OCR table rows from images to .xlsx.</div></a>
-        <a class="card" href="./excel-to-image.html"><div class="tag">Excel to Image</div><div class="file">excel-to-image.html</div><div class="desc">Render spreadsheets into shareable images.</div></a>
-        <a class="card" href="./pdf-to-excel.html"><div class="tag">PDF to Excel</div><div class="file">pdf-to-excel.html</div><div class="desc">Pull tabular PDF data into Excel sheets.</div></a>
-        <a class="card" href="./excel-to-pdf.html"><div class="tag">Excel to PDF</div><div class="file">excel-to-pdf.html</div><div class="desc">Export spreadsheets as print-ready PDFs.</div></a>
+        <a class="card" href="./excel-to-image.html">
+          <div class="card-title">Excel to Image</div>
+          <div class="card-file">excel-to-image.html</div>
+          <p class="card-desc">Turn spreadsheets into shareable image snapshots.</p>
+        </a>
+        <a class="card" href="./excel-to-pdf.html">
+          <div class="card-title">Excel to PDF</div>
+          <div class="card-file">excel-to-pdf.html</div>
+          <p class="card-desc">Export Excel tables into clean PDF documents.</p>
+        </a>
+        <a class="card" href="./image-to-excel.html">
+          <div class="card-title">Image to Excel</div>
+          <div class="card-file">image-to-excel.html</div>
+          <p class="card-desc">Extract tabular data from images into spreadsheets.</p>
+        </a>
       </div>
     </section>
 
-    <section class="section-block" data-cat="image-utils">
+    <section data-section="img-util">
       <h2 class="section-title">High-Demand Image Utilities</h2>
       <div class="grid">
-        <a class="card" href="./compress-image.html"><div class="tag">Compress Image</div><div class="file">compress-image.html</div><div class="desc">Reduce image file size without losing clarity.</div></a>
-        <a class="card" href="./resize-image.html"><div class="tag">Resize Image</div><div class="file">resize-image.html</div><div class="desc">Change width and height dimensions in pixels.</div></a>
-        <a class="card" href="./crop-image.html"><div class="tag">Crop Image</div><div class="file">crop-image.html</div><div class="desc">Trim unwanted borders or set aspect ratios.</div></a>
-        <a class="card" href="./rotate-image.html"><div class="tag">Rotate / Flip Image</div><div class="file">rotate-image.html</div><div class="desc">Rotate 90&deg;/180&deg; or mirror images horizontally.</div></a>
-        <a class="card" href="./image-to-text.html"><div class="tag">Image to Text (OCR)</div><div class="file">image-to-text.html</div><div class="desc">Copy editable text from photos and scans.</div></a>
+        <a class="card" href="./compress-image.html">
+          <div class="card-title">Compress Image</div>
+          <div class="card-file">compress-image.html</div>
+          <p class="card-desc">Reduce image file size while keeping visual clarity.</p>
+        </a>
+        <a class="card" href="./crop-image.html">
+          <div class="card-title">Crop Image</div>
+          <div class="card-file">crop-image.html</div>
+          <p class="card-desc">Trim and frame photos directly in your browser.</p>
+        </a>
+        <a class="card" href="./image-to-text.html">
+          <div class="card-title">Image to Text (OCR)</div>
+          <div class="card-file">image-to-text.html</div>
+          <p class="card-desc">Copy editable text from scanned images.</p>
+        </a>
       </div>
     </section>
 
-    <section class="section-block" data-cat="pdf-utils">
+    <section data-section="pdf-util">
       <h2 class="section-title">High-Demand PDF Utilities</h2>
       <div class="grid">
-        <a class="card" href="./merge-pdf.html"><div class="tag">Merge PDF</div><div class="file">merge-pdf.html</div><div class="desc">Combine multiple PDFs into one file.</div></a>
-        <a class="card" href="./split-pdf.html"><div class="tag">Split PDF</div><div class="file">split-pdf.html</div><div class="desc">Extract specific pages or ranges from a PDF.</div></a>
-        <a class="card" href="./compress-pdf.html"><div class="tag">Compress PDF</div><div class="file">compress-pdf.html</div><div class="desc">Shrink PDF size for email and uploads.</div></a>
-        <a class="card" href="./rotate-pdf.html"><div class="tag">Rotate PDF</div><div class="file">rotate-pdf.html</div><div class="desc">Fix sideways or upside-down PDF pages.</div></a>
-        <a class="card" href="./pdf-page-numbers.html"><div class="tag">PDF Page Numbers</div><div class="file">pdf-page-numbers.html</div><div class="desc">Stamp automatic page numbers on PDFs.</div></a>
-        <a class="card" href="./watermark-pdf.html"><div class="tag">Watermark PDF</div><div class="file">watermark-pdf.html</div><div class="desc">Add text or logo watermarks across pages.</div></a>
+        <a class="card" href="./compress-pdf.html">
+          <div class="card-title">Compress PDF</div>
+          <div class="card-file">compress-pdf.html</div>
+          <p class="card-desc">Shrink PDF size for email and form upload limits.</p>
+        </a>
       </div>
     </section>
   </main>
 
-  <footer>THAKOR ARJUN &bull; Free Browser-Based PDF &amp; Image Tools</footer>
+  <footer>
+    <a href="./">Home</a>
+    <a href="./privacy.html">Privacy Policy</a>
+    <a href="./terms.html">Terms</a>
+    <a href="./contact.html">Contact</a>
+  </footer>
 
   <script>
-    const buttons = document.querySelectorAll(".filter-btn");
-    const sections = document.querySelectorAll(".section-block");
-    buttons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        const cat = btn.getAttribute("data-cat");
-        buttons.forEach(b => b.classList.toggle("active", b === btn));
-        sections.forEach(sec => {
-          sec.classList.toggle("hidden", cat !== "all" && sec.getAttribute("data-cat") !== cat);
+    const buttons = document.querySelectorAll('.filter-btn');
+    const sections = document.querySelectorAll('section[data-section]');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.cat;
+        buttons.forEach((b) => b.classList.toggle('active', b === btn));
+        sections.forEach((sec) => {
+          sec.style.display = (cat === 'all' || sec.dataset.section === cat) ? '' : 'none';
         });
       });
     });
