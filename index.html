@@ -36,15 +36,13 @@
       white-space: nowrap;
     }
     .brand span { color: #e5322d; }
-    .links {
-      display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
+    .links a {
+      text-decoration: none;
+      color: #e5322d;
       font-size: 13px;
       font-weight: 700;
+      white-space: nowrap;
     }
-    .links a { text-decoration: none; color: #e5322d; white-space: nowrap; }
     .wrap {
       flex: 1;
       max-width: 1120px;
@@ -71,21 +69,15 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .filter-btn:hover { border-color: #e5322d; color: #e5322d; }
     .filter-btn.active {
       background: #e5322d;
       color: #ffffff;
       border-color: #e5322d;
     }
     .section-block { margin-bottom: 30px; }
-    .section-title {
-      margin: 0 0 14px;
-      font-size: 17px;
-      font-weight: 800;
-      color: #111827;
-    }
+    .section-block.hidden { display: none; }
+    .section-title { margin: 0 0 14px; font-size: 17px; font-weight: 800; color: #111827; }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -99,15 +91,10 @@
       border-radius: 14px;
       padding: 18px;
       color: #111827;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: #e5322d;
-      box-shadow: 0 10px 24px rgba(17, 24, 39, 0.08);
-    }
+    .card:hover { border-color: #e5322d; box-shadow: 0 10px 24px rgba(17, 24, 39, 0.08); }
     .tag { font-size: 17px; font-weight: 800; color: #e5322d; margin-bottom: 4px; }
-    .file { font-size: 12px; color: #6b7280; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 8px; }
+    .file { font-size: 12px; color: #6b7280; font-family: monospace; margin-bottom: 8px; }
     .desc { font-size: 13px; color: #4b5563; line-height: 1.45; }
     footer {
       text-align: center;
@@ -122,112 +109,83 @@
 <body>
   <nav class="nav">
     <a class="brand" href="./">THAKOR <span>ARJUN</span></a>
-    <div class="links">
-      <a href="./">ALL TOOLS</a>
-    </div>
+    <div class="links"><a href="./">ALL TOOLS</a></div>
   </nav>
 
   <main class="wrap">
     <div class="hero">
       <h1>Every tool you need to work with PDFs &amp; images</h1>
-      <p class="sub">Filter by category to open any tool. 100% browser-based — fast, free, and private.</p>
+      <p class="sub">Filter by category to open any tool. 100% browser-based &mdash; fast, free, and private.</p>
     </div>
 
-    <div id="filters" class="filters" role="tablist" aria-label="Tool categories">
+    <div class="filters" id="filters">
       <button class="filter-btn active" data-cat="all" type="button">All Tools</button>
-      <button class="filter-btn" data-cat="pdf-image" type="button">PDF ↔ Image Tools</button>
-      <button class="filter-btn" data-cat="excel-tools" type="button">Excel ↔ Image / PDF Tools</button>
+      <button class="filter-btn" data-cat="pdf-image" type="button">PDF &harr; Image Tools</button>
+      <button class="filter-btn" data-cat="excel-tools" type="button">Excel &harr; Image / PDF Tools</button>
       <button class="filter-btn" data-cat="image-utils" type="button">High-Demand Image Utilities</button>
       <button class="filter-btn" data-cat="pdf-utils" type="button">High-Demand PDF Utilities</button>
     </div>
 
-    <div id="catalog"></div>
+    <section class="section-block" data-cat="pdf-image">
+      <h2 class="section-title">PDF &harr; Image Tools</h2>
+      <div class="grid">
+        <a class="card" href="./pdf-to-jpg.html"><div class="tag">PDF to JPG</div><div class="file">pdf-to-jpg.html</div><div class="desc">Convert PDF pages into high-resolution JPG images.</div></a>
+        <a class="card" href="./jpg-to-pdf.html"><div class="tag">JPG to PDF</div><div class="file">jpg-to-pdf.html</div><div class="desc">Combine JPG images into a clean PDF document.</div></a>
+        <a class="card" href="./png-to-pdf.html"><div class="tag">PNG to PDF</div><div class="file">png-to-pdf.html</div><div class="desc">Convert PNG graphics into PDF pages.</div></a>
+        <a class="card" href="./pdf-to-png.html"><div class="tag">PDF to PNG</div><div class="file">pdf-to-png.html</div><div class="desc">Export PDF pages as lossless PNG files.</div></a>
+        <a class="card" href="./webp-to-jpg.html"><div class="tag">WebP to JPG</div><div class="file">webp-to-jpg.html</div><div class="desc">Convert WebP images into widely supported JPG.</div></a>
+        <a class="card" href="./image-to-webp.html"><div class="tag">Image to WebP</div><div class="file">image-to-webp.html</div><div class="desc">Compress images into lightweight WebP format.</div></a>
+      </div>
+    </section>
+
+    <section class="section-block" data-cat="excel-tools">
+      <h2 class="section-title">Excel &harr; Image / PDF Tools</h2>
+      <div class="grid">
+        <a class="card" href="./image-to-excel.html"><div class="tag">Image to Excel</div><div class="file">image-to-excel.html</div><div class="desc">Extract OCR table rows from images to .xlsx.</div></a>
+        <a class="card" href="./excel-to-image.html"><div class="tag">Excel to Image</div><div class="file">excel-to-image.html</div><div class="desc">Render spreadsheets into shareable images.</div></a>
+        <a class="card" href="./pdf-to-excel.html"><div class="tag">PDF to Excel</div><div class="file">pdf-to-excel.html</div><div class="desc">Pull tabular PDF data into Excel sheets.</div></a>
+        <a class="card" href="./excel-to-pdf.html"><div class="tag">Excel to PDF</div><div class="file">excel-to-pdf.html</div><div class="desc">Export spreadsheets as print-ready PDFs.</div></a>
+      </div>
+    </section>
+
+    <section class="section-block" data-cat="image-utils">
+      <h2 class="section-title">High-Demand Image Utilities</h2>
+      <div class="grid">
+        <a class="card" href="./compress-image.html"><div class="tag">Compress Image</div><div class="file">compress-image.html</div><div class="desc">Reduce image file size without losing clarity.</div></a>
+        <a class="card" href="./resize-image.html"><div class="tag">Resize Image</div><div class="file">resize-image.html</div><div class="desc">Change width and height dimensions in pixels.</div></a>
+        <a class="card" href="./crop-image.html"><div class="tag">Crop Image</div><div class="file">crop-image.html</div><div class="desc">Trim unwanted borders or set aspect ratios.</div></a>
+        <a class="card" href="./rotate-image.html"><div class="tag">Rotate / Flip Image</div><div class="file">rotate-image.html</div><div class="desc">Rotate 90&deg;/180&deg; or mirror images horizontally.</div></a>
+        <a class="card" href="./image-to-text.html"><div class="tag">Image to Text (OCR)</div><div class="file">image-to-text.html</div><div class="desc">Copy editable text from photos and scans.</div></a>
+      </div>
+    </section>
+
+    <section class="section-block" data-cat="pdf-utils">
+      <h2 class="section-title">High-Demand PDF Utilities</h2>
+      <div class="grid">
+        <a class="card" href="./merge-pdf.html"><div class="tag">Merge PDF</div><div class="file">merge-pdf.html</div><div class="desc">Combine multiple PDFs into one file.</div></a>
+        <a class="card" href="./split-pdf.html"><div class="tag">Split PDF</div><div class="file">split-pdf.html</div><div class="desc">Extract specific pages or ranges from a PDF.</div></a>
+        <a class="card" href="./compress-pdf.html"><div class="tag">Compress PDF</div><div class="file">compress-pdf.html</div><div class="desc">Shrink PDF size for email and uploads.</div></a>
+        <a class="card" href="./rotate-pdf.html"><div class="tag">Rotate PDF</div><div class="file">rotate-pdf.html</div><div class="desc">Fix sideways or upside-down PDF pages.</div></a>
+        <a class="card" href="./pdf-page-numbers.html"><div class="tag">PDF Page Numbers</div><div class="file">pdf-page-numbers.html</div><div class="desc">Stamp automatic page numbers on PDFs.</div></a>
+        <a class="card" href="./watermark-pdf.html"><div class="tag">Watermark PDF</div><div class="file">watermark-pdf.html</div><div class="desc">Add text or logo watermarks across pages.</div></a>
+      </div>
+    </section>
   </main>
 
-  <footer>THAKOR ARJUN • Free Browser-Based PDF &amp; Image Tools</footer>
+  <footer>THAKOR ARJUN &bull; Free Browser-Based PDF &amp; Image Tools</footer>
 
   <script>
-    const CATEGORIES = [
-      {
-        id: "pdf-image",
-        title: "PDF ↔ Image Tools",
-        tools: [
-          { name: "PDF to JPG", file: "pdf-to-jpg.html", desc: "Convert PDF pages into high-resolution JPG images." },
-          { name: "JPG to PDF", file: "jpg-to-pdf.html", desc: "Combine JPG images into a clean PDF document." },
-          { name: "PNG to PDF", file: "png-to-pdf.html", desc: "Convert PNG graphics into PDF pages." },
-          { name: "PDF to PNG", file: "pdf-to-png.html", desc: "Export PDF pages as lossless PNG files." },
-          { name: "WebP to JPG", file: "webp-to-jpg.html", desc: "Convert WebP images into widely supported JPG." },
-          { name: "Image to WebP", file: "image-to-webp.html", desc: "Compress images into lightweight WebP format." }
-        ]
-      },
-      {
-        id: "excel-tools",
-        title: "Excel ↔ Image / PDF Tools",
-        tools: [
-          { name: "Image to Excel", file: "image-to-excel.html", desc: "Extract OCR table rows from images to .xlsx." },
-          { name: "Excel to Image", file: "excel-to-image.html", desc: "Render spreadsheets into shareable images." },
-          { name: "PDF to Excel", file: "pdf-to-excel.html", desc: "Pull tabular PDF data into Excel sheets." },
-          { name: "Excel to PDF", file: "excel-to-pdf.html", desc: "Export spreadsheets as print-ready PDFs." }
-        ]
-      },
-      {
-        id: "image-utils",
-        title: "High-Demand Image Utilities",
-        tools: [
-          { name: "Compress Image", file: "compress-image.html", desc: "Reduce image file size without losing clarity." },
-          { name: "Resize Image", file: "resize-image.html", desc: "Change width and height dimensions in pixels." },
-          { name: "Crop Image", file: "crop-image.html", desc: "Trim unwanted borders or set aspect ratios." },
-          { name: "Rotate / Flip Image", file: "rotate-image.html", desc: "Rotate 90°/180° or mirror images horizontally." },
-          { name: "Image to Text (OCR)", file: "image-to-text.html", desc: "Copy editable text from photos and scans." }
-        ]
-      },
-      {
-        id: "pdf-utils",
-        title: "High-Demand PDF Utilities",
-        tools: [
-          { name: "Merge PDF", file: "merge-pdf.html", desc: "Combine multiple PDFs into one file." },
-          { name: "Split PDF", file: "split-pdf.html", desc: "Extract specific pages or ranges from a PDF." },
-          { name: "Compress PDF", file: "compress-pdf.html", desc: "Shrink PDF size for email and uploads." },
-          { name: "Rotate PDF", file: "rotate-pdf.html", desc: "Fix sideways or upside-down PDF pages." },
-          { name: "PDF Page Numbers", file: "pdf-page-numbers.html", desc: "Stamp automatic page numbers on PDFs." },
-          { name: "Watermark PDF", file: "watermark-pdf.html", desc: "Add text or logo watermarks across pages." }
-        ]
-      }
-    ];
-
-    const catalogEl = document.getElementById("catalog");
-    const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
-
-    function renderCatalog(activeCat) {
-      const visibleCats = activeCat === "all"
-        ? CATEGORIES
-        : CATEGORIES.filter(c => c.id === activeCat);
-
-      catalogEl.innerHTML = visibleCats.map(cat => `
-        <section class="section-block">
-          <h2 class="section-title">${cat.title}</h2>
-          <div class="grid">
-            ${cat.tools.map(t => `
-              <a class="card" href="./${t.file}">
-                <div class="tag">${t.name}</div>
-                <div class="file">${t.file}</div>
-                <div class="desc">${t.desc}</div>
-              </a>
-            `).join("")}
-          </div>
-        </section>
-      `).join("");
-    }
-
-    filterButtons.forEach(btn => {
+    const buttons = document.querySelectorAll(".filter-btn");
+    const sections = document.querySelectorAll(".section-block");
+    buttons.forEach(btn => {
       btn.addEventListener("click", () => {
-        const cat = btn.dataset.cat;
-        filterButtons.forEach(b => b.classList.toggle("active", b === btn));
-        renderCatalog(cat);
+        const cat = btn.getAttribute("data-cat");
+        buttons.forEach(b => b.classList.toggle("active", b === btn));
+        sections.forEach(sec => {
+          sec.classList.toggle("hidden", cat !== "all" && sec.getAttribute("data-cat") !== cat);
+        });
       });
     });
-
-    renderCatalog("all");
   </script>
 </body>
 </html>
