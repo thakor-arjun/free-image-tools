@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://thakor-arjun.github.io/free-image-tools/sitemap.xml
