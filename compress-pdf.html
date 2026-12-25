@@ -8,121 +8,42 @@
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f4f5f7;
-      color: #1f2937;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      background: #ffffff;
-      border-bottom: 1px solid #e5e7eb;
-      padding: 16px 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand {
-      font-weight: 800;
-      font-size: 20px;
-      letter-spacing: 0.03em;
-      color: #dc2626;
-      text-decoration: none;
-    }
-    .nav-link {
-      font-weight: 700;
-      font-size: 14px;
-      color: #dc2626;
-      text-decoration: none;
-    }
-    main {
-      width: 100%;
-      max-width: 720px;
-      margin: 40px auto;
-      padding: 0 20px;
-      flex: 1;
-    }
-    h1 {
-      text-align: center;
-      font-size: 40px;
-      margin: 0 0 12px;
-      color: #0f172a;
-    }
-    .sub {
-      text-align: center;
-      color: #4b5563;
-      font-size: 16px;
-      line-height: 1.5;
-      margin: 0 auto 28px;
-      max-width: 580px;
-    }
-    .card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
-      margin-bottom: 18px;
-    }
-    .dropzone {
-      position: relative;
-      border: 2px dashed #cbd5e1;
-      border-radius: 14px;
-      padding: 32px 20px;
-      text-align: center;
-      cursor: pointer;
-      background: #f8fafc;
-      transition: border-color 0.2s, background 0.2s;
-    }
-    .dropzone.dragover {
-      border-color: #dc2626;
-      background: #fef2f2;
-    }
-    .dropzone strong {
-      display: block;
-      font-size: 17px;
-      color: #111827;
-      margin-bottom: 6px;
-    }
-    .dropzone span {
-      display: block;
-      font-size: 14px;
-      color: #6b7280;
-    }
-    .pick-btn {
-      display: inline-block;
-      margin-top: 14px;
-      padding: 10px 18px;
-      background: #0f172a;
-      color: #ffffff;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .sr-file-input {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .file-info {
-      margin-top: 14px;
-      font-size: 14px;
-      color: #374151;
-      display: none;
-    }
-    .row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    label {
-      font-weight: 700;
-      font
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f4f5f7; color: #1f2937; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { font-weight: 800; font-size: 20px; color: #dc2626; text-decoration: none; }
+    .nav-link { font-weight: 700; font-size: 14px; color: #dc2626; text-decoration: none; }
+    main { width: 100%; max-width: 720px; margin: 40px auto; padding: 0 20px; flex: 1; }
+    h1 { text-align: center; font-size: 40px; margin: 0 0 12px; color: #0f172a; }
+    .sub { text-align: center; color: #4b5563; font-size: 16px; line-height: 1.5; margin: 0 auto 28px; max-width: 580px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 24px; margin-bottom: 18px; }
+    .dropzone { position: relative; border: 2px dashed #cbd5e1; border-radius: 14px; padding: 32px 20px; text-align: center; cursor: pointer; background: #f8fafc; }
+    .dropzone.dragover { border-color: #dc2626; background: #fef2f2; }
+    .dropzone strong { display: block; font-size: 17px; color: #111827; margin-bottom: 6px; }
+    .dropzone span { display: block; font-size: 14px; color: #6b7280; }
+    .pick-btn { display: inline-block; margin-top: 14px; padding: 10px 18px; background: #0f172a; color: #fff; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .sr-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .file-info { margin-top: 14px; font-size: 14px; color: #374151; display: none; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    label { font-weight: 700; font-size: 15px; }
+    select { padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 14px; }
+    .btn { width: 100%; border: 0; border-radius: 12px; padding: 14px 20px; font-size: 16px; font-weight: 700; cursor: pointer; background: #dc2626; color: #fff; }
+    .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .status { margin-top: 14px; font-size: 14px; color: #374151; text-align: center; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./">THAKOR ARJUN</a>
+    <a class="nav-link" href="./">ALL TOOLS</a>
+  </header>
+  <main>
+    <h1>Compress PDF</h1>
+    <p class="sub">Reduce PDF file size in your browser by re-rendering pages at balanced quality.</p>
+    <div class="card">
+      <div id="dropZone" class="dropzone" tabindex="0">
+        <strong>Choose PDF or drag &amp; drop here</strong>
+        <span>100% browser-based — your files stay on your device</span>
+        <label for="pdfInput" class="pick-btn">Select PDF File</label>
+        <input id="pdfInput" class="sr-file-input" type="file" accept="application/pdf,.pdf" />
+      </div>
+      <div id="fileInfo" class="
