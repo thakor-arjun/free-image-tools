@@ -1,26 +1,39 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
- <title>Image To PDF Free - Resize, Compress &amp; Convert</title>
-<meta name="description" content="Image To PDF Free: Convert images to PDF, merge PDFs, resize, compress, and convert images directly in your browser for free." />
+  <title>Image To PDF Free - Resize, Compress &amp; Convert</title>
+  <meta name="description" content="Image To PDF Free: Convert images to PDF, merge PDFs, resize, compress, and convert images in your browser." />
   <link rel="canonical" href="https://athakor00909-crypto.github.io/free-image-tools/" />
   <meta name="robots" content="index, follow" />
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 32px auto; padding: 0 16px; background: #0b1220; color: #e2e8f0; }
+    body { font-family: system-ui, sans-serif; max-width: 920px; margin: 32px auto; padding: 0 16px; background: #0b1220; color: #e2e8f0; }
     .card { background: #131c31; padding: 20px; border-radius: 14px; border: 1px solid #24324d; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 14px; }
     label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 4px; }
-    input, select, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0b1220; color: #fff; box-sizing: border-box; }
+    input, select, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0b1220; color: #e2e8f0; box-sizing: border-box; }
     button { background: #2563eb; border: 0; font-weight: 600; cursor: pointer; margin-top: 14px; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     .preview { margin-top: 18px; display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
     .preview img { max-width: 320px; border-radius: 10px; border: 1px solid #334155; }
+
+    .tools-suite { margin-top: 24px; padding: 20px; background: #131c31; border: 1px solid #24324d; border-radius: 14px; }
+    .suite-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+    .suite-tab { width: auto; margin-top: 0; padding: 8px 14px; background: #0b1220; color: #cbd5e1; border: 1px solid #334155; }
+    .suite-tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .suite-panel { display: none; }
+    .suite-panel.active { display: block; }
+    .drop-zone { display: block; padding: 18px; border: 2px dashed #334155; border-radius: 10px; text-align: center; cursor: pointer; margin-bottom: 12px; color: #cbd5e1; }
+    .drop-zone input { display: none; }
+    .controls-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .file-list { list-style: none; padding: 0; margin: 8px 0 12px; font-size: 14px; color: #cbd5e1; }
+    .suite-status { margin-top: 12px; font-size: 14px; color: #93c5fd; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h2>Free Image Resizer & Compressor (100% Browser)</h2>
+    <h2>Free Image Resizer &amp; Compressor (100% Browser)</h2>
     <input type="file" id="imgInput" accept="image/*" />
 
     <div class="grid">
@@ -35,83 +48,314 @@
       <div>
         <label>Format</label>
         <select id="format">
-          <option value="image/jpeg">JPG</option>
+          <option value="image/jpeg">JPEG</option>
           <option value="image/webp">WebP</option>
           <option value="image/png">PNG</option>
         </select>
       </div>
     </div>
 
-    <button id="runBtn">Process & Download</button>
-    <p id="stats" style="color:#93c5fd; margin-top:10px;"></p>
+    <button id="processBtn" type="button" disabled>Resize &amp; Compress</button>
+    <div id="status" class="suite-status"></div>
     <div class="preview">
-      <img id="outImg" alt="Preview" style="display:none;" />
+      <img id="previewImg" alt="Preview" style="display:none;" />
+      <a id="downloadLink" style="display:none; color:#60a5fa;" download>Download Processed Image</a>
     </div>
   </div>
 
+  <section id="pdf-image-suite" class="tools-suite" aria-label="PDF and Image Tools">
+    <div class="suite-header">
+      <h2>PDF &amp; Image Suite (Merge, Convert, Batch)</h2>
+      <p style="color:#94a3b8; margin:4px 0 0;">100% browser-based processing — files aapke device se bahar nahi jaati.</p>
+    </div>
+
+    <div class="suite-tabs" role="tablist">
+      <button type="button" class="suite-tab active" data-tab="merge">Merge PDFs</button>
+      <button type="button" class="suite-tab" data-tab="convert">Convert Images</button>
+      <button type="button" class="suite-tab" data-tab="batch-pdf">Batch Images → PDF</button>
+    </div>
+
+    <div class="suite-panel active" data-panel="merge">
+      <label class="drop-zone">
+        <input id="merge-pdf-input" type="file" accept="application/pdf" multiple />
+        <span>Select 2 or more PDF files to merge (order preserved)</span>
+      </label>
+      <ul id="merge-pdf-list" class="file-list"></ul>
+      <button id="merge-pdf-btn" type="button" disabled>Merge &amp; Download PDF</button>
+    </div>
+
+    <div class="suite-panel" data-panel="convert">
+      <label class="drop-zone">
+        <input id="convert-img-input" type="file" accept="image/*" multiple />
+        <span>Select images for batch format conversion</span>
+      </label>
+      <div class="controls-row">
+        <label>
+          Format:
+          <select id="convert-format">
+            <option value="image/jpeg">JPG / JPEG</option>
+            <option value="image/png">PNG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </label>
+        <label>
+          Quality (0.1–1.0):
+          <input id="convert-quality" type="number" min="0.1" max="1" step="0.05" value="0.9" />
+        </label>
+      </div>
+      <ul id="convert-img-list" class="file-list"></ul>
+      <button id="convert-img-btn" type="button" disabled>Convert &amp; Download</button>
+    </div>
+
+    <div class="suite-panel" data-panel="batch-pdf">
+      <label class="drop-zone">
+        <input id="batch-pdf-input" type="file" accept="image/png,image/jpeg,image/webp" multiple />
+        <span>Select images to combine into one PDF</span>
+      </label>
+      <div class="controls-row">
+        <label>
+          Page Size:
+          <select id="batch-page-size">
+            <option value="fit">Fit to Image</option>
+            <option value="a4">A4 (Portrait)</option>
+          </select>
+        </label>
+      </div>
+      <ul id="batch-pdf-list" class="file-list"></ul>
+      <button id="batch-pdf-btn" type="button" disabled>Create &amp; Download PDF</button>
+    </div>
+
+    <p id="suite-status" class="suite-status" role="status"></p>
+  </section>
+
   <script>
-    const input = document.getElementById("imgInput");
-    const outImg = document.getElementById("outImg");
-    const stats = document.getElementById("stats");
+    (() => {
+      const imgInput = document.getElementById("imgInput");
+      const processBtn = document.getElementById("processBtn");
+      const statusEl = document.getElementById("status");
+      const previewImg = document.getElementById("previewImg");
+      const downloadLink = document.getElementById("downloadLink");
+      let currentFile = null;
 
-    async function loadImage(file) {
-      return new Promise((res, rej) => {
-        const img = new Image();
-        img.onload = () => res(img);
-        img.onerror = rej;
-        img.src = URL.createObjectURL(file);
+      imgInput.addEventListener("change", () => {
+        currentFile = imgInput.files[0] || null;
+        processBtn.disabled = !currentFile;
       });
-    }
 
-    async function encodeCanvas(img, width, height, mime, quality) {
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-      return new Promise(res => canvas.toBlob(res, mime, quality));
-    }
+      processBtn.addEventListener("click", async () => {
+        if (!currentFile) return;
+        const maxW = Number(document.getElementById("maxW").value) || 1200;
+        const maxKB = Number(document.getElementById("maxKB").value) || 0;
+        const mime = document.getElementById("format").value;
 
-    document.getElementById("runBtn").addEventListener("click", async () => {
-      const file = input.files[0];
-      if (!file) return alert("Pehle image select karein.");
+        const img = new Image();
+        const url = URL.createObjectURL(currentFile);
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+        URL.revokeObjectURL(url);
 
-      const img = await loadImage(file);
-      const maxW = Number(document.getElementById("maxW").value) || img.width;
-      const scale = Math.min(1, maxW / img.width);
-      const w = Math.round(img.width * scale);
-      const h = Math.round(img.height * scale);
+        const scale = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        const ctx = canvas.getContext("2d");
+        if (mime === "image/jpeg") {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-      const mime = document.getElementById("format").value;
-      const maxKB = Number(document.getElementById("maxKB").value);
-
-      let quality = 0.85;
-      let blob = await encodeCanvas(img, w, h, mime, quality);
-
-      if (maxKB && mime !== "image/png") {
-        let low = 0.1, high = 0.95;
-        for (let i = 0; i < 7; i++) {
-          const mid = (low + high) / 2;
-          const candidate = await encodeCanvas(img, w, h, mime, mid);
-          if (candidate.size / 1024 <= maxKB) {
-            blob = candidate;
-            low = mid;
-          } else {
-            high = mid;
+        let quality = 0.85;
+        let blob = await new Promise((r) => canvas.toBlob(r, mime, quality));
+        if (maxKB > 0 && mime !== "image/png") {
+          let lo = 0.1, hi = 0.95;
+          for (let i = 0; i < 6; i++) {
+            quality = (lo + hi) / 2;
+            const candidate = await new Promise((r) => canvas.toBlob(r, mime, quality));
+            if (candidate.size / 1024 <= maxKB) { blob = candidate; lo = quality; }
+            else { hi = quality; }
           }
         }
-      }
 
-      const url = URL.createObjectURL(blob);
-      outImg.src = url;
-      outImg.style.display = "block";
-      stats.textContent = `Original: ${(file.size/1024).toFixed(1)} KB → Output: ${(blob.size/1024).toFixed(1)} KB (${w}×${h})`;
+        const outUrl = URL.createObjectURL(blob);
+        previewImg.src = outUrl;
+        previewImg.style.display = "block";
+        const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
+        downloadLink.href = outUrl;
+        downloadLink.download = `${currentFile.name.replace(/\.[^.]+$/, "")}-compressed.${ext}`;
+        downloadLink.style.display = "inline-block";
+        statusEl.textContent = `Done: ${(blob.size / 1024).toFixed(1)} KB`;
+      });
+    })();
+  </script>
 
-      const ext = mime.split("/")[1];
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `processed.${ext}`;
-      a.click();
-    });
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script>
+    (() => {
+      const { PDFDocument } = PDFLib;
+      const statusEl = document.getElementById("suite-status");
+      const setStatus = (msg) => { statusEl.textContent = msg; };
+
+      document.querySelectorAll(".suite-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".suite-tab").forEach((t) => t.classList.remove("active"));
+          document.querySelectorAll(".suite-panel").forEach((p) => p.classList.remove("active"));
+          tab.classList.add("active");
+          document.querySelector(`[data-panel="${tab.dataset.tab}"]`).classList.add("active");
+          setStatus("");
+        });
+      });
+
+      const renderList = (files, el) => {
+        el.innerHTML = [...files].map((f) => `<li>• ${f.name} (${(f.size / 1024).toFixed(1)} KB)</li>`).join("");
+      };
+
+      const downloadBlob = (blob, filename) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      };
+
+      const mergeInput = document.getElementById("merge-pdf-input");
+      const mergeList = document.getElementById("merge-pdf-list");
+      const mergeBtn = document.getElementById("merge-pdf-btn");
+      let mergeFiles = [];
+
+      mergeInput.addEventListener("change", () => {
+        mergeFiles = [...mergeInput.files];
+        renderList(mergeFiles, mergeList);
+        mergeBtn.disabled = mergeFiles.length < 2;
+      });
+
+      mergeBtn.addEventListener("click", async () => {
+        try {
+          mergeBtn.disabled = true;
+          setStatus("Merging PDFs...");
+          const mergedPdf = await PDFDocument.create();
+          for (const file of mergeFiles) {
+            const bytes = await file.arrayBuffer();
+            const srcPdf = await PDFDocument.load(bytes);
+            const pages = await mergedPdf.copyPages(srcPdf, srcPdf.getPageIndices());
+            pages.forEach((p) => mergedPdf.addPage(p));
+          }
+          const outBytes = await mergedPdf.save();
+          downloadBlob(new Blob([outBytes], { type: "application/pdf" }), "merged.pdf");
+          setStatus("Merged PDF downloaded.");
+        } catch (err) {
+          setStatus(`Merge error: ${err.message}`);
+        } finally {
+          mergeBtn.disabled = mergeFiles.length < 2;
+        }
+      });
+
+      const convInput = document.getElementById("convert-img-input");
+      const convList = document.getElementById("convert-img-list");
+      const convBtn = document.getElementById("convert-img-btn");
+      let convFiles = [];
+
+      convInput.addEventListener("change", () => {
+        convFiles = [...convInput.files];
+        renderList(convFiles, convList);
+        convBtn.disabled = convFiles.length === 0;
+      });
+
+      const fileToImg = (file) => new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = reject;
+        img.src = url;
+      });
+
+      convBtn.addEventListener("click", async () => {
+        const mime = document.getElementById("convert-format").value;
+        const quality = Math.min(1, Math.max(0.1, Number(document.getElementById("convert-quality").value) || 0.9));
+        const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
+
+        convBtn.disabled = true;
+        setStatus("Converting images...");
+        for (const file of convFiles) {
+          const img = await fileToImg(file);
+          const canvas = document.createElement("canvas");
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext("2d");
+          if (mime === "image/jpeg") {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+          ctx.drawImage(img, 0, 0);
+          const blob = await new Promise((res) => canvas.toBlob(res, mime, quality));
+          const base = file.name.replace(/\.[^.]+$/, "");
+          downloadBlob(blob, `${base}.${ext}`);
+        }
+        setStatus(`Converted ${convFiles.length} image(s).`);
+        convBtn.disabled = false;
+      });
+
+      const batchInput = document.getElementById("batch-pdf-input");
+      const batchList = document.getElementById("batch-pdf-list");
+      const batchBtn = document.getElementById("batch-pdf-btn");
+      let batchFiles = [];
+
+      batchInput.addEventListener("change", () => {
+        batchFiles = [...batchInput.files];
+        renderList(batchFiles, batchList);
+        batchBtn.disabled = batchFiles.length === 0;
+      });
+
+      batchBtn.addEventListener("click", async () => {
+        try {
+          batchBtn.disabled = true;
+          setStatus("Building PDF...");
+          const pdfDoc = await PDFDocument.create();
+          const pageSizeMode = document.getElementById("batch-page-size").value;
+
+          for (const file of batchFiles) {
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            const isPng = file.type === "image/png" || file.name.toLowerCase().endsWith(".png");
+            const isWebp = file.type === "image/webp" || file.name.toLowerCase().endsWith(".webp");
+
+            let embedded;
+            if (isWebp) {
+              const img = await fileToImg(file);
+              const canvas = document.createElement("canvas");
+              canvas.width = img.naturalWidth;
+              canvas.height = img.naturalHeight;
+              canvas.getContext("2d").drawImage(img, 0, 0);
+              const pngBlob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+              embedded = await pdfDoc.embedPng(new Uint8Array(await pngBlob.arrayBuffer()));
+            } else if (isPng) {
+              embedded = await pdfDoc.embedPng(bytes);
+            } else {
+              embedded = await pdfDoc.embedJpg(bytes);
+            }
+
+            const dims = embedded.scale(1);
+            if (pageSizeMode === "a4") {
+              const page = pdfDoc.addPage([595.28, 841.89]);
+              const scale = Math.min((595.28 - 40) / dims.width, (841.89 - 40) / dims.height);
+              const w = dims.width * scale;
+              const h = dims.height * scale;
+              page.drawImage(embedded, { x: (595.28 - w) / 2, y: (841.89 - h) / 2, width: w, height: h });
+            } else {
+              const page = pdfDoc.addPage([dims.width, dims.height]);
+              page.drawImage(embedded, { x: 0, y: 0, width: dims.width, height: dims.height });
+            }
+          }
+
+          const out = await pdfDoc.save();
+          downloadBlob(new Blob([out], { type: "application/pdf" }), "batch-images.pdf");
+          setStatus("Batch PDF downloaded.");
+        } catch (err) {
+          setStatus(`Batch PDF error: ${err.message}`);
+        } finally {
+          batchBtn.disabled = batchFiles.length === 0;
+        }
+      });
+    })();
   </script>
 </body>
 </html>
