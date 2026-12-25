@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image to Excel Free - THAKOR ARJUN</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f5f7;
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .nav {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0 24px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 18px;
+      color: #111827;
+      white-space: nowrap;
+    }
+    .brand span { color: #e5322d; }
+    .links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .links a { text-decoration: none; color: #374151; white-space: nowrap; }
+    .links a:hover, .links a.active { color: #e5322d; }
+    .hero {
+      flex: 1;
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 56px 20px 44px;
+      text-align: center;
+    }
+    h1 { margin: 0 0 10px; font-size: 40px; font-weight: 800; color: #111827; }
+    .sub {
+      margin: 0 auto 32px;
+      max-width: 600px;
+      font-size: 18px;
+      color: #4b5563;
+      line-height: 1.5;
+    }
+    .cta-btn {
+      display: inline-block;
+      background: #e5322d;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 20px 44px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(229, 50, 45, 0.25);
+    }
+    .cta-btn:hover { background: #c92622; }
+    .hint { margin-top: 10px; font-size: 13px; color: #6b7280; }
+    .panel {
+      margin: 28px auto 0;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: left;
+      display: none;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .btn {
+      background: #111827;
+      color: #fff;
+      border: 0;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.secondary { background: #059669; }
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+    }
+    .status { margin-top: 10px; font-size: 14px; font-weight: 600; color: #059669; }
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 13px;
+      color: #6b7280;
+      background: #ffffff;
+      border-top: 1px solid #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="./">THAKOR <span>ARJUN</span></a>
+    <div class="links">
+      <a href="./jpg-to-pdf.html">JPG TO PDF</a>
+      <a href="./pdf-to-jpg.html">PDF TO JPG</a>
+      <a href="./image-to-excel.html" class="active">IMAGE TO EXCEL</a>
+      <a href="./">ALL TOOLS</a>
+    </div>
+  </nav>
+
+  <main class="hero">
+    <h1>Image to Excel</h1>
+    <p class="sub">Extract text and table rows from images using browser OCR, then download as an Excel (.xlsx) file.</p>
+
+    <label for="imgInput" class="cta-btn">Select Image</label>
+    <input id="imgInput" type="file" accept="image/*" hidden />
+    <div class="hint">Best results with clear printed tables or receipts</div>
+
+    <div id="panel" class="panel">
+      <div class="actions">
+        <button id="runOcr" class="btn" type="button">Extract Text (OCR)</button>
+        <button id="exportXlsx" class="btn secondary" type="button" disabled>Download Excel (.xlsx)</button>
+      </div>
+      <textarea id="output" placeholder="Extracted lines will appear here. You can edit before exporting..."></textarea>
+      <div id="status" class="status"></div>
+    </div>
+  </main>
+
+  <footer>THAKOR ARJUN • Free Browser-Based PDF &amp; Image Tools</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    const imgInput = document.getElementById("imgInput");
+    const panel = document.getElementById("panel");
+    const runOcr = document.getElementById("runOcr");
+    const exportXlsx = document.getElementById("exportXlsx");
+    const output = document.getElementById("output");
+    const statusEl = document.getElementById("status");
+    let currentFile = null;
+
+    imgInput.addEventListener("change", () => {
+      currentFile = imgInput.files && imgInput.files[0];
+      if (!currentFile) return;
+      panel.style.display = "block";
+      output.value = "";
+      exportXlsx.disabled = true;
+      statusEl.textContent = `Selected: ${currentFile.name}`;
+    });
+
+    runOcr.addEventListener("click", async () => {
+      if (!currentFile) return;
+      runOcr.disabled = true;
+      statusEl.textContent = "Reading image with OCR (first run may take a few seconds)...";
+      try {
+        const res = await Tesseract.recognize(currentFile, "eng");
+        output.value = (res.data && res.data.text || "").trim();
+        exportXlsx.disabled = !output.value;
+        statusEl.textContent = "OCR complete. Review rows if needed, then download Excel.";
+      } catch (e) {
+        statusEl.textContent = "OCR error: " + e.message;
+      } finally {
+        runOcr.disabled = false;
+      }
+    });
+
+    exportXlsx.addEventListener("click", () => {
+      const rows = output.value
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map(line => line.split(/\t+|\s{2,}|\s*\|\s*/));
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(rows.length ? rows : [["No data"]]);
+      XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+      XLSX.writeFile(wb, "thakor-arjun-image-data.xlsx");
+      statusEl.textContent = "Excel (.xlsx) downloaded!";
+    });
+  </script>
+</body>
+</html>
