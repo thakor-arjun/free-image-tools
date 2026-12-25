@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF to Excel</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;background:#f8fafc}
+    .card{background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+    button{padding:10px 18px;border:0;border-radius:8px;background:#15803d;color:#fff;cursor:pointer;margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>PDF to Excel</h2>
+    <input type="file" id="pdfInput" accept="application/pdf" />
+    <button id="exportBtn">Convert & Download XLSX</button>
+    <p id="msg"></p>
+  </div>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    document.getElementById('exportBtn').addEventListener('click', async () => {
+      const file = document.getElementById('pdfInput').files[0]; if (!file) return alert('PDF select karo.');
+      const pdf = await pdfjsLib.getDocument(await file.arrayBuffer()).promise;
+      const rows = [['Page', 'Text']];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        rows.push([i, content.items.map(it => it.str).join(' ')]);
+      }
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'PDFText');
+      XLSX.writeFile(wb, 'pdf-export.xlsx');
+      document.getElementById('msg').textContent = 'Excel file download ho gayi.';
+    });
+  </script>
+</body>
+</html>

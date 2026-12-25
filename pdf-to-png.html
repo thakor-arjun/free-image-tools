@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF to PNG Free - THAKOR ARJUN</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f5f7;
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .nav {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0 24px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { text-decoration: none; font-weight: 800; font-size: 18px; color: #111827; }
+    .brand span { color: #e5322d; }
+    .links a { text-decoration: none; color: #e5322d; font-size: 13px; font-weight: 700; }
+    .wrap {
+      flex: 1;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 52px 20px;
+      text-align: center;
+    }
+    h1 { margin: 0 0 10px; font-size: 36px; font-weight: 800; color: #111827; }
+    .sub { margin: 0 auto 28px; max-width: 540px; color: #4b5563; line-height: 1.5; }
+    .btn {
+      display: inline-block;
+      background: #e5322d;
+      color: #ffffff;
+      border: 0;
+      border-radius: 10px;
+      padding: 15px 28px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: #c92622; }
+    .status { margin-top: 18px; font-size: 14px; color: #374151; }
+    .out {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .item {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .item img { width: 100%; border-radius: 8px; display: block; margin-bottom: 10px; }
+    .dl {
+      display: inline-block;
+      text-decoration: none;
+      background: #111827;
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 13px;
+      color: #6b7280;
+      background: #ffffff;
+      border-top: 1px solid #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="./">THAKOR <span>ARJUN</span></a>
+    <div class="links"><a href="./">ALL TOOLS</a></div>
+  </nav>
+
+  <main class="wrap">
+    <h1>PDF to PNG</h1>
+    <p class="sub">Render every page of a PDF into lossless PNG images right in your browser.</p>
+    <input id="pdfInput" type="file" accept="application/pdf" hidden />
+    <button id="pickBtn" class="btn" type="button">Select PDF file</button>
+    <div id="status" class="status"></div>
+    <div id="out" class="out"></div>
+  </main>
+
+  <footer>THAKOR ARJUN &bull; Free Browser-Based PDF &amp; Image Tools</footer>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    const input = document.getElementById("pdfInput");
+    const pickBtn = document.getElementById("pickBtn");
+    const statusEl = document.getElementById("status");
+    const outEl = document.getElementById("out");
+
+    pickBtn.addEventListener("click", () => input.click());
+
+    input.addEventListener("change", async () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      outEl.innerHTML = "";
+      statusEl.textContent = "Rendering pages...";
+      try {
+        const data = new Uint8Array(await file.arrayBuffer());
+        const pdf = await pdfjsLib.getDocument({ data }).promise;
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const viewport = page.getViewport({ scale: 1.5 });
+          const canvas = document.createElement("canvas");
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+          const url = canvas.toDataURL("image/png");
+
+          const card = document.createElement("div");
+          card.className = "item";
+          card.innerHTML = `<img src="${url}" alt="Page ${p}" /><a class="dl" href="${url}" download="page-${p}.png">Download Page ${p}</a>`;
+          outEl.appendChild(card);
+        }
+        statusEl.textContent = `Done! Rendered ${pdf.numPages} PNG page(s).`;
+      } catch (err) {
+        statusEl.textContent = "Could not read PDF file.";
+      }
+      input.value = "";
+    });
+  </script>
+</body>
+</html>

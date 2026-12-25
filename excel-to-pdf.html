@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel to PDF</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;background:#f8fafc}
+    .card{background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+    button{padding:10px 18px;border:0;border-radius:8px;background:#dc2626;color:#fff;cursor:pointer;margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Excel to PDF</h2>
+    <input type="file" id="xlInput" accept=".xlsx,.xls,.csv" />
+    <button id="gen">Download PDF</button>
+  </div>
+  <script>
+    document.getElementById('gen').addEventListener('click', async () => {
+      const file = document.getElementById('xlInput').files[0]; if (!file) return alert('Excel file select karo.');
+      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      let y = 20;
+      rows.forEach(r => {
+        doc.text(r.map(v => String(v ?? '')).join(' | ').slice(0, 110), 14, y);
+        y += 8;
+        if (y > 280) { doc.addPage(); y = 20; }
+      });
+      doc.save('excel-export.pdf');
+    });
+  </script>
+</body>
+</html>

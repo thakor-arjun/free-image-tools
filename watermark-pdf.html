@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Watermark PDF</title>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;background:#f8fafc}
+    .card{background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+    input[type=text]{padding:9px;border-radius:8px;border:1px solid #cbd5e1;margin-top:10px;width:260px}
+    button{padding:10px 18px;border:0;border-radius:8px;background:#dc2626;color:#fff;cursor:pointer;margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Watermark PDF</h2>
+    <input type="file" id="pdfInput" accept="application/pdf" /><br>
+    <input type="text" id="wmText" value="CONFIDENTIAL" placeholder="Watermark text" /><br>
+    <button id="run">Apply Watermark & Download</button>
+  </div>
+  <script>
+    document.getElementById('run').onclick = async () => {
+      const f = document.getElementById('pdfInput').files[0]; if (!f) return alert('PDF select karo.');
+      const text = document.getElementById('wmText').value || 'WATERMARK';
+      const pdfDoc = await PDFLib.PDFDocument.load(await f.arrayBuffer());
+      pdfDoc.getPages().forEach(p => {
+        const { width, height } = p.getSize();
+        p.drawText(text, { x: width / 4, y: height / 2, size: 36, rotate: PDFLib.degrees(35), opacity: 0.25 });
+      });
+      const bytes = await pdfDoc.save();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); a.download = 'watermarked.pdf'; a.click();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel to Image</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:900px;margin:40px auto;padding:0 16px;background:#f8fafc}
+    .card{background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+    button{padding:10px 18px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;margin-top:12px}
+    canvas{display:block;margin-top:16px;max-width:100%;border:1px solid #cbd5e1}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Excel to Image</h2>
+    <input type="file" id="xlInput" accept=".xlsx,.xls,.csv" />
+    <button id="dl">Download PNG</button>
+    <canvas id="c" width="900" height="500"></canvas>
+  </div>
+  <script>
+    const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+    document.getElementById('xlInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+      canvas.height = Math.max(200, rows.length * 32 + 40);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#0f172a'; ctx.font = '14px sans-serif';
+      rows.forEach((r, ri) => r.forEach((val, ci) => ctx.fillText(String(val ?? ''), 20 + ci * 160, 36 + ri * 32)));
+    });
+    document.getElementById('dl').addEventListener('click', () => {
+      const a = document.createElement('a'); a.download = 'sheet.png'; a.href = canvas.toDataURL(); a.click();
+    });
+  </script>
+</body>
+</html>

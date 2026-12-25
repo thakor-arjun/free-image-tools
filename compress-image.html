@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compress Image</title>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;background:#f8fafc}
+    .card{background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+    button{padding:10px 18px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Compress Image</h2>
+    <input type="file" id="imgInput" accept="image/*" />
+    <label style="display:block;margin-top:12px">Quality: <span id="qVal">0.7</span>
+      <input type="range" id="quality" min="0.1" max="1" step="0.05" value="0.7" />
+    </label>
+    <button id="compress">Compress & Download</button>
+    <p id="info"></p>
+  </div>
+  <script>
+    const q = document.getElementById('quality'), qVal = document.getElementById('qVal');
+    q.oninput = () => qVal.textContent = q.value;
+    document.getElementById('compress').addEventListener('click', () => {
+      const file = document.getElementById('imgInput').files[0]; if (!file) return alert('Image select karo.');
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        c.getContext('2d').drawImage(img, 0, 0);
+        c.toBlob(blob => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'compressed.jpg';
+          a.click();
+          document.getElementById('info').textContent = `Original: ${(file.size/1024).toFixed(1)} KB → Compressed: ${(blob.size/1024).toFixed(1)} KB`;
+        }, 'image/jpeg', parseFloat(q.value));
+      };
+      img.src = URL.createObjectURL(file);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resize Image</title>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;background:#f8fafc}
+    .card{background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+    input[type=number]{width:110px;padding:6px;margin:8px 8px 8px 0}
+    button{padding:10px 18px;border:0;border-radius:8px;background:#0284c7;color:#fff;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Resize Image</h2>
+    <input type="file" id="imgInput" accept="image/*" /><br>
+    <input type="number" id="w" placeholder="Width (px)" />
+    <input type="number" id="h" placeholder="Height (px)" />
+    <button id="resize">Resize & Download</button>
+  </div>
+  <script>
+    const img = new Image();
+    document.getElementById('imgInput').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      img.onload = () => { document.getElementById('w').value = img.width; document.getElementById('h').value = img.height; };
+      img.src = URL.createObjectURL(f);
+    });
+    document.getElementById('resize').addEventListener('click', () => {
+      if (!img.src) return alert('Image select karo.');
+      const c = document.createElement('canvas');
+      c.width = parseInt(document.getElementById('w').value, 10) || img.width;
+      c.height = parseInt(document.getElementById('h').value, 10) || img.height;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const a = document.createElement('a'); a.download = 'resized.png'; a.href = c.toDataURL('image/png'); a.click();
+    });
+  </script>
+</body>
+</html>

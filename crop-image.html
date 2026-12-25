@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crop Image</title>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:0 16px;background:#f8fafc}
+    .card{background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+    canvas{display:block;margin-top:12px;max-width:100%;border:1px solid #cbd5e1;cursor:crosshair}
+    button{padding:10px 18px;border:0;border-radius:8px;background:#16a34a;color:#fff;cursor:pointer;margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Crop Image (Drag to select)</h2>
+    <input type="file" id="imgInput" accept="image/*" />
+    <button id="cropBtn">Crop & Download</button>
+    <canvas id="c"></canvas>
+  </div>
+  <script>
+    const c = document.getElementById('c'), ctx = c.getContext('2d');
+    const img = new Image();
+    let start = null, rect = null;
+    document.getElementById('imgInput').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      img.onload = () => { c.width = img.width; c.height = img.height; ctx.drawImage(img, 0, 0); };
+      img.src = URL.createObjectURL(f);
+    };
+    c.onmousedown = e => { const r = c.getBoundingClientRect(); start = { x: (e.clientX - r.left) * (c.width / r.width), y: (e.clientY - r.top) * (c.height / r.height) }; };
+    c.onmousemove = e => {
+      if (!start) return;
+      const r = c.getBoundingClientRect();
+      const x = (e.clientX - r.left) * (c.width / r.width), y = (e.clientY - r.top) * (c.height / r.height);
+      rect = { x: Math.min(start.x, x), y: Math.min(start.y, y), w: Math.abs(x - start.x), h: Math.abs(y - start.y) };
+      ctx.drawImage(img, 0, 0);
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+    };
+    c.onmouseup = () => start = null;
+    document.getElementById('cropBtn').onclick = () => {
+      if (!rect || !rect.w || !rect.h) return alert('Area drag karo.');
+      const out = document.createElement('canvas'); out.width = rect.w; out.height = rect.h;
+      out.getContext('2d').drawImage(img, rect.x, rect.y, rect.w, rect.h, 0, 0, rect.w, rect.h);
+      const a = document.createElement('a'); a.download = 'cropped.png'; a.href = out.toDataURL(); a.click();
+    };
+  </script>
+</body>
+</html>

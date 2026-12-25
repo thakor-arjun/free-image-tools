@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image to WebP Free - THAKOR ARJUN</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f5f7;
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .nav {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0 24px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { text-decoration: none; font-weight: 800; font-size: 18px; color: #111827; }
+    .brand span { color: #e5322d; }
+    .links a { text-decoration: none; color: #e5322d; font-size: 13px; font-weight: 700; }
+    .wrap {
+      flex: 1;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 52px 20px;
+      text-align: center;
+    }
+    h1 { margin: 0 0 10px; font-size: 36px; font-weight: 800; color: #111827; }
+    .sub { margin: 0 auto 28px; max-width: 540px; color: #4b5563; line-height: 1.5; }
+    .btn {
+      display: inline-block;
+      background: #e5322d;
+      color: #ffffff;
+      border: 0;
+      border-radius: 10px;
+      padding: 15px 28px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: #c92622; }
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #374151;
+    }
+    .status { margin-top: 16px; font-size: 14px; color: #374151; min-height: 22px; }
+    .out {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .item {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .item img { width: 100%; border-radius: 8px; display: block; margin-bottom: 10px; }
+    .name { font-size: 12px; color: #6b7280; margin-bottom: 4px; word-break: break-all; }
+    .meta { font-size: 12px; color: #374151; margin-bottom: 8px; }
+    .dl {
+      display: inline-block;
+      text-decoration: none;
+      background: #111827;
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 13px;
+      color: #6b7280;
+      background: #ffffff;
+      border-top: 1px solid #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="./">THAKOR <span>ARJUN</span></a>
+    <div class="links"><a href="./">ALL TOOLS</a></div>
+  </nav>
+
+  <main class="wrap">
+    <h1>Image to WebP</h1>
+    <p class="sub">Convert JPG, PNG, or other images into lightweight WebP files right in your browser.</p>
+    <input id="imgInput" type="file" accept="image/*" multiple hidden />
+    <button id="pickBtn" class="btn" type="button">Select images</button>
+
+    <div class="controls">
+      <label for="quality">WebP Quality:</label>
+      <input id="quality" type="range" min="0.4" max="1" step="0.05" value="0.85" />
+      <span id="qVal">85%</span>
+    </div>
+
+    <div id="status" class="status"></div>
+    <div id="out" class="out"></div>
+  </main>
+
+  <footer>THAKOR ARJUN &bull; Free Browser-Based PDF &amp; Image Tools</footer>
+
+  <script>
+    const input = document.getElementById("imgInput");
+    const pickBtn = document.getElementById("pickBtn");
+    const qualityEl = document.getElementById("quality");
+    const qValEl = document.getElementById("qVal");
+    const statusEl = document.getElementById("status");
+    const outEl = document.getElementById("out");
+
+    qualityEl.addEventListener("input", () => {
+      qValEl.textContent = `${Math.round(Number(qualityEl.value) * 100)}%`;
+    });
+
+    pickBtn.addEventListener("click", () => input.click());
+
+    function loadImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("load failed"));
+        };
+        img.src = url;
+      });
+    }
+
+    function formatKB(bytes) {
+      return `${(bytes / 1024).toFixed(1)} KB`;
+    }
+
+    input.addEventListener("change", async () => {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      outEl.innerHTML = "";
+      statusEl.textContent = "Converting images to WebP...";
+      const quality = Number(qualityEl.value);
+      let doneCount = 0;
+
+      for (const file of files) {
+        try {
+          const img = await loadImage(file);
+          const canvas = document.createElement("canvas");
+          canvas.width = img.naturalWidth || img.width;
+          canvas.height = img.naturalHeight || img.height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+
+          const blob = await new Promise((resolve) =>
+            canvas.toBlob(resolve, "image/webp", quality)
+          );
+          if (!blob) continue;
+
+          const webpUrl = URL.createObjectURL(blob);
+          const baseName = file.name.replace(/\.[^.]+$/, "") || "converted";
+          const outName = `${baseName}.webp`;
+
+          const card = document.createElement("div");
+          card.className = "item";
+          card.innerHTML = `
+            <img src="${webpUrl}" alt="${outName}" />
+            <div class="name">${outName}</div>
+            <div class="meta">${formatKB(file.size)} → ${formatKB(blob.size)}</div>
+            <a class="dl" href="${webpUrl}" download="${outName}">Download WebP</a>
+          `;
+          outEl.appendChild(card);
+          doneCount++;
+        } catch (_) {
+          // Skip invalid files
+        }
+      }
+
+      statusEl.textContent = doneCount
+        ? `Done! Converted ${doneCount} image(s) to WebP.`
+        : "Could not convert selected images.";
+      input.value = "";
+    });
+  </script>
+</body>
+</html>
