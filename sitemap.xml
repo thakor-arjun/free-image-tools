@@ -1,9 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://athakor00909-crypto.github.io/free-image-tools/</loc>
-    <lastmod>2026-12-24</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-</urlset>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/pdf-to-jpg.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/jpg-to-pdf.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/png-to-pdf.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/pdf-to-png.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/webp-to-jpg.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/image-to-webp.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/image-to-excel.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/excel-to-image.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/pdf-to-excel.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/excel-to-pdf.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/merge-pdf.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/split-pdf.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/compress-pdf.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/rotate-pdf.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/pdf-page-numbers.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/watermark-pdf.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/compress-image.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/resize-image.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/crop-image.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/rotate-flip-image.html</loc></url>
+  <url><loc>https://thakor-arjun.github.io/free-image-tools/image-to-text.html</loc></url>
+</urlset
