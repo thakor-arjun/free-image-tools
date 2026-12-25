@@ -127,9 +127,6 @@
   <nav class="nav">
     <a class="brand" href="./">THAKOR <span>ARJUN</span></a>
     <div class="links">
-      <a href="./jpg-to-pdf.html">JPG TO PDF</a>
-      <a href="./pdf-to-jpg.html">PDF TO JPG</a>
-      <a href="./image-to-excel.html">IMAGE TO EXCEL</a>
       <a href="./" class="active">ALL TOOLS</a>
     </div>
   </nav>
@@ -160,81 +157,4 @@
         title: "PDF ↔ Image Tools",
         tools: [
           { name: "PDF to JPG", file: "pdf-to-jpg.html", desc: "Convert PDF pages into high-resolution JPG images." },
-          { name: "JPG to PDF", file: "jpg-to-pdf.html", desc: "Combine JPG images into a clean PDF document." },
-          { name: "PNG to PDF", file: "png-to-pdf.html", desc: "Convert PNG graphics into PDF pages." },
-          { name: "PDF to PNG", file: "pdf-to-png.html", desc: "Export PDF pages as lossless PNG files." },
-          { name: "WebP to JPG", file: "webp-to-jpg.html", desc: "Convert WebP images into widely supported JPG." },
-          { name: "Image to WebP", file: "image-to-webp.html", desc: "Compress images into lightweight WebP format." }
-        ]
-      },
-      {
-        id: "excel-tools",
-        title: "Excel ↔ Image / PDF Tools",
-        tools: [
-          { name: "Image to Excel", file: "image-to-excel.html", desc: "Extract OCR table rows from images to .xlsx." },
-          { name: "Excel to Image", file: "excel-to-image.html", desc: "Render spreadsheets into shareable images." },
-          { name: "PDF to Excel", file: "pdf-to-excel.html", desc: "Pull tabular PDF data into Excel sheets." },
-          { name: "Excel to PDF", file: "excel-to-pdf.html", desc: "Export spreadsheets as print-ready PDFs." }
-        ]
-      },
-      {
-        id: "image-utils",
-        title: "High-Demand Image Utilities",
-        tools: [
-          { name: "Compress Image", file: "compress-image.html", desc: "Reduce image file size without losing clarity." },
-          { name: "Resize Image", file: "resize-image.html", desc: "Change width and height dimensions in pixels." },
-          { name: "Crop Image", file: "crop-image.html", desc: "Trim unwanted borders or set aspect ratios." },
-          { name: "Rotate / Flip Image", file: "rotate-image.html", desc: "Rotate 90°/180° or mirror images horizontally." },
-          { name: "Image to Text (OCR)", file: "image-to-text.html", desc: "Copy editable text from photos and scans." }
-        ]
-      },
-      {
-        id: "pdf-utils",
-        title: "High-Demand PDF Utilities",
-        tools: [
-          { name: "Merge PDF", file: "merge-pdf.html", desc: "Combine multiple PDFs into one file." },
-          { name: "Split PDF", file: "split-pdf.html", desc: "Extract specific pages or ranges from a PDF." },
-          { name: "Compress PDF", file: "compress-pdf.html", desc: "Shrink PDF size for email and uploads." },
-          { name: "Rotate PDF", file: "rotate-pdf.html", desc: "Fix sideways or upside-down PDF pages." },
-          { name: "PDF Page Numbers", file: "pdf-page-numbers.html", desc: "Stamp automatic page numbers on PDFs." },
-          { name: "Watermark PDF", file: "watermark-pdf.html", desc: "Add text or logo watermarks across pages." }
-        ]
-      }
-    ];
-
-    const catalogEl = document.getElementById("catalog");
-    const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
-
-    function renderCatalog(activeCat) {
-      const visibleCats = activeCat === "all"
-        ? CATEGORIES
-        : CATEGORIES.filter(c => c.id === activeCat);
-
-      catalogEl.innerHTML = visibleCats.map(cat => `
-        <section class="section-block">
-          <h2 class="section-title">${cat.title}</h2>
-          <div class="grid">
-            ${cat.tools.map(t => `
-              <a class="card" href="./${t.file}">
-                <div class="tag">${t.name}</div>
-                <div class="file">${t.file}</div>
-                <div class="desc">${t.desc}</div>
-              </a>
-            `).join("")}
-          </div>
-        </section>
-      `).join("");
-    }
-
-    filterButtons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        const cat = btn.dataset.cat;
-        filterButtons.forEach(b => b.classList.toggle("active", b === btn));
-        renderCatalog(cat);
-      });
-    });
-
-    renderCatalog("all");
-  </script>
-</body>
-</html>
+          { name: "JPG to PDF", file: "jpg-to-pdf.html
