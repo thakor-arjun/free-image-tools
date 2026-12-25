@@ -3,387 +3,124 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Image To PDF Free - Resize, Compress &amp; Convert</title>
-  <meta name="description" content="Image To PDF Free: Convert images to PDF, merge PDFs, resize, compress, and convert images in your browser." />
-  <link rel="canonical" href="https://athakor00909-crypto.github.io/free-image-tools/" />
-  <meta name="robots" content="index, follow" />
-<link rel="icon" href="/free-image-tools/favicon.ico" sizes="any" />
-<link rel="icon" type="image/png" sizes="48x48" href="/free-image-tools/favicon-48x48.png" />
-<link rel="apple-touch-icon" href="/free-image-tools/apple-touch-icon.png" />
-<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%230f172a"/><path d="M18 12h18l10 10v30a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="%23ffffff"/><path d="M36 12v10h10" fill="%23dc2626"/><rect x="28" y="34" width="24" height="18" rx="4" fill="%230284c7" stroke="%23ffffff" stroke-width="2"/></svg>' />
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Image To PDF Free",
-  "url": "https://athakor00909-crypto.github.io/free-image-tools/",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "Any",
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-}
-</script>  <style>
-    body { font-family: system-ui, sans-serif; max-width: 920px; margin: 32px auto; padding: 0 16px; background: #0b1220; color: #e2e8f0; }
-    .card { background: #131c31; padding: 20px; border-radius: 14px; border: 1px solid #24324d; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 14px; }
-    label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 4px; }
-    input, select, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0b1220; color: #e2e8f0; box-sizing: border-box; }
-    button { background: #2563eb; border: 0; font-weight: 600; cursor: pointer; margin-top: 14px; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .preview { margin-top: 18px; display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
-    .preview img { max-width: 320px; border-radius: 10px; border: 1px solid #334155; }
-
-    .tools-suite { margin-top: 24px; padding: 20px; background: #131c31; border: 1px solid #24324d; border-radius: 14px; }
-    .suite-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
-    .suite-tab { width: auto; margin-top: 0; padding: 8px 14px; background: #0b1220; color: #cbd5e1; border: 1px solid #334155; }
-    .suite-tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-    .suite-panel { display: none; }
-    .suite-panel.active { display: block; }
-    .drop-zone { display: block; padding: 18px; border: 2px dashed #334155; border-radius: 10px; text-align: center; cursor: pointer; margin-bottom: 12px; color: #cbd5e1; }
-    .drop-zone input { display: none; }
-    .controls-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
-    .file-list { list-style: none; padding: 0; margin: 8px 0 12px; font-size: 14px; color: #cbd5e1; }
-    .suite-status { margin-top: 12px; font-size: 14px; color: #93c5fd; }
+  <title>Free PDF &amp; Image Tools - THAKOR ARJUN</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f5f7;
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .nav {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0 24px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 18px;
+      color: #111827;
+      white-space: nowrap;
+    }
+    .brand span { color: #e5322d; }
+    .links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .links a { text-decoration: none; color: #374151; white-space: nowrap; }
+    .links a:hover, .links a.active { color: #e5322d; }
+    .wrap {
+      flex: 1;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 44px 20px 48px;
+    }
+    .hero { text-align: center; margin-bottom: 32px; }
+    h1 { margin: 0 0 10px; font-size: 36px; font-weight: 800; color: #111827; }
+    .sub { margin: 0 auto; max-width: 620px; font-size: 17px; color: #4b5563; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      display: block;
+      text-decoration: none;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 22px;
+      color: #111827;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #e5322d;
+      box-shadow: 0 10px 24px rgba(17, 24, 39, 0.08);
+    }
+    .tag { font-size: 18px; font-weight: 800; color: #e5322d; margin-bottom: 6px; }
+    .desc { font-size: 14px; color: #4b5563; line-height: 1.45; }
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 13px;
+      color: #6b7280;
+      background: #ffffff;
+      border-top: 1px solid #e5e7eb;
+    }
   </style>
 </head>
-<body><header style="display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:12px 16px;background:#131c31;border:1px solid #24324d;border-radius:14px;">
-  <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true">
-    <rect width="64" height="64" rx="14" fill="#0f172a"/>
-    <path d="M18 12h18l10 10v30a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2z" fill="#ffffff"/>
-    <path d="M36 12v10h10" fill="#dc2626"/>
-    <rect x="28" y="34" width="24" height="18" rx="4" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>
-  </svg>
-  <div>
-    <div style="font-weight:700;font-size:16px;letter-spacing:0.4px;color:#f8fafc;">
-      THAKOR <span style="color:#ef4444;">ARJUN</span>
+<body>
+  <nav class="nav">
+    <a class="brand" href="./">THAKOR <span>ARJUN</span></a>
+    <div class="links">
+      <a href="./jpg-to-pdf.html">JPG TO PDF</a>
+      <a href="./pdf-to-jpg.html">PDF TO JPG</a>
+      <a href="#tools">MERGE PDF</a>
+      <a href="./" class="active">ALL TOOLS</a>
     </div>
-    <div style="font-size:12px;color:#94a3b8;">Image To PDF • PDF &amp; Image Tools</div>
-  </div>
-</header>
-  <div class="card">
-    <h2>Free Image Resizer &amp; Compressor (100% Browser)</h2>
-    <input type="file" id="imgInput" accept="image/*" />
+  </nav>
 
-    <div class="grid">
-      <div>
-        <label>Max Width (px)</label>
-        <input type="number" id="maxW" value="1200" />
-      </div>
-      <div>
-        <label>Target Max Size (KB, optional)</label>
-        <input type="number" id="maxKB" placeholder="e.g. 200" />
-      </div>
-      <div>
-        <label>Format</label>
-        <select id="format">
-          <option value="image/jpeg">JPEG</option>
-          <option value="image/webp">WebP</option>
-          <option value="image/png">PNG</option>
-        </select>
-      </div>
+  <main class="wrap">
+    <div class="hero">
+      <h1>Every tool you need to work with PDFs &amp; images</h1>
+      <p class="sub">100% browser-based tools — fast, free, and private. Your files never leave your device.</p>
     </div>
 
-    <button id="processBtn" type="button" disabled>Resize &amp; Compress</button>
-    <div id="status" class="suite-status"></div>
-    <div class="preview">
-      <img id="previewImg" alt="Preview" style="display:none;" />
-      <a id="downloadLink" style="display:none; color:#60a5fa;" download>Download Processed Image</a>
-    </div>
-  </div>
+    <section id="tools" class="grid">
+      <a class="card" href="./jpg-to-pdf.html">
+        <div class="tag">JPG to PDF</div>
+        <div class="desc">Convert JPG or PNG images into a clean PDF in seconds.</div>
+      </a>
+      <a class="card" href="./pdf-to-jpg.html">
+        <div class="tag">PDF to JPG</div>
+        <div class="desc">Turn every PDF page into high-resolution JPG images.</div>
+      </a>
+      <a class="card" href="./jpg-to-pdf.html">
+        <div class="tag">Merge &amp; Batch PDF</div>
+        <div class="desc">Combine multiple images or PDFs into one document.</div>
+      </a>
+    </section>
+  </main>
 
-  <section id="pdf-image-suite" class="tools-suite" aria-label="PDF and Image Tools">
-    <div class="suite-header">
-      <h2>PDF &amp; Image Suite (Merge, Convert, Batch)</h2>
-      <p style="color:#94a3b8; margin:4px 0 0;">100% browser-based processing — files aapke device se bahar nahi jaati.</p>
-    </div>
-
-    <div class="suite-tabs" role="tablist">
-      <button type="button" class="suite-tab active" data-tab="merge">Merge PDFs</button>
-      <button type="button" class="suite-tab" data-tab="convert">Convert Images</button>
-      <button type="button" class="suite-tab" data-tab="batch-pdf">Batch Images → PDF</button>
-    </div>
-
-    <div class="suite-panel active" data-panel="merge">
-      <label class="drop-zone">
-        <input id="merge-pdf-input" type="file" accept="application/pdf" multiple />
-        <span>Select 2 or more PDF files to merge (order preserved)</span>
-      </label>
-      <ul id="merge-pdf-list" class="file-list"></ul>
-      <button id="merge-pdf-btn" type="button" disabled>Merge &amp; Download PDF</button>
-    </div>
-
-    <div class="suite-panel" data-panel="convert">
-      <label class="drop-zone">
-        <input id="convert-img-input" type="file" accept="image/*" multiple />
-        <span>Select images for batch format conversion</span>
-      </label>
-      <div class="controls-row">
-        <label>
-          Format:
-          <select id="convert-format">
-            <option value="image/jpeg">JPG / JPEG</option>
-            <option value="image/png">PNG</option>
-            <option value="image/webp">WebP</option>
-          </select>
-        </label>
-        <label>
-          Quality (0.1–1.0):
-          <input id="convert-quality" type="number" min="0.1" max="1" step="0.05" value="0.9" />
-        </label>
-      </div>
-      <ul id="convert-img-list" class="file-list"></ul>
-      <button id="convert-img-btn" type="button" disabled>Convert &amp; Download</button>
-    </div>
-
-    <div class="suite-panel" data-panel="batch-pdf">
-      <label class="drop-zone">
-        <input id="batch-pdf-input" type="file" accept="image/png,image/jpeg,image/webp" multiple />
-        <span>Select images to combine into one PDF</span>
-      </label>
-      <div class="controls-row">
-        <label>
-          Page Size:
-          <select id="batch-page-size">
-            <option value="fit">Fit to Image</option>
-            <option value="a4">A4 (Portrait)</option>
-          </select>
-        </label>
-      </div>
-      <ul id="batch-pdf-list" class="file-list"></ul>
-      <button id="batch-pdf-btn" type="button" disabled>Create &amp; Download PDF</button>
-    </div>
-
-    <p id="suite-status" class="suite-status" role="status"></p>
-  </section>
-
-  <script>
-    (() => {
-      const imgInput = document.getElementById("imgInput");
-      const processBtn = document.getElementById("processBtn");
-      const statusEl = document.getElementById("status");
-      const previewImg = document.getElementById("previewImg");
-      const downloadLink = document.getElementById("downloadLink");
-      let currentFile = null;
-
-      imgInput.addEventListener("change", () => {
-        currentFile = imgInput.files[0] || null;
-        processBtn.disabled = !currentFile;
-      });
-
-      processBtn.addEventListener("click", async () => {
-        if (!currentFile) return;
-        const maxW = Number(document.getElementById("maxW").value) || 1200;
-        const maxKB = Number(document.getElementById("maxKB").value) || 0;
-        const mime = document.getElementById("format").value;
-
-        const img = new Image();
-        const url = URL.createObjectURL(currentFile);
-        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
-        URL.revokeObjectURL(url);
-
-        const scale = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.naturalWidth * scale);
-        canvas.height = Math.round(img.naturalHeight * scale);
-        const ctx = canvas.getContext("2d");
-        if (mime === "image/jpeg") {
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-        let quality = 0.85;
-        let blob = await new Promise((r) => canvas.toBlob(r, mime, quality));
-        if (maxKB > 0 && mime !== "image/png") {
-          let lo = 0.1, hi = 0.95;
-          for (let i = 0; i < 6; i++) {
-            quality = (lo + hi) / 2;
-            const candidate = await new Promise((r) => canvas.toBlob(r, mime, quality));
-            if (candidate.size / 1024 <= maxKB) { blob = candidate; lo = quality; }
-            else { hi = quality; }
-          }
-        }
-
-        const outUrl = URL.createObjectURL(blob);
-        previewImg.src = outUrl;
-        previewImg.style.display = "block";
-        const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
-        downloadLink.href = outUrl;
-        downloadLink.download = `${currentFile.name.replace(/\.[^.]+$/, "")}-compressed.${ext}`;
-        downloadLink.style.display = "inline-block";
-        statusEl.textContent = `Done: ${(blob.size / 1024).toFixed(1)} KB`;
-      });
-    })();
-  </script>
-
-  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-  <script>
-    (() => {
-      const { PDFDocument } = PDFLib;
-      const statusEl = document.getElementById("suite-status");
-      const setStatus = (msg) => { statusEl.textContent = msg; };
-
-      document.querySelectorAll(".suite-tab").forEach((tab) => {
-        tab.addEventListener("click", () => {
-          document.querySelectorAll(".suite-tab").forEach((t) => t.classList.remove("active"));
-          document.querySelectorAll(".suite-panel").forEach((p) => p.classList.remove("active"));
-          tab.classList.add("active");
-          document.querySelector(`[data-panel="${tab.dataset.tab}"]`).classList.add("active");
-          setStatus("");
-        });
-      });
-
-      const renderList = (files, el) => {
-        el.innerHTML = [...files].map((f) => `<li>• ${f.name} (${(f.size / 1024).toFixed(1)} KB)</li>`).join("");
-      };
-
-      const downloadBlob = (blob, filename) => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      };
-
-      const mergeInput = document.getElementById("merge-pdf-input");
-      const mergeList = document.getElementById("merge-pdf-list");
-      const mergeBtn = document.getElementById("merge-pdf-btn");
-      let mergeFiles = [];
-
-      mergeInput.addEventListener("change", () => {
-        mergeFiles = [...mergeInput.files];
-        renderList(mergeFiles, mergeList);
-        mergeBtn.disabled = mergeFiles.length < 2;
-      });
-
-      mergeBtn.addEventListener("click", async () => {
-        try {
-          mergeBtn.disabled = true;
-          setStatus("Merging PDFs...");
-          const mergedPdf = await PDFDocument.create();
-          for (const file of mergeFiles) {
-            const bytes = await file.arrayBuffer();
-            const srcPdf = await PDFDocument.load(bytes);
-            const pages = await mergedPdf.copyPages(srcPdf, srcPdf.getPageIndices());
-            pages.forEach((p) => mergedPdf.addPage(p));
-          }
-          const outBytes = await mergedPdf.save();
-          downloadBlob(new Blob([outBytes], { type: "application/pdf" }), "merged.pdf");
-          setStatus("Merged PDF downloaded.");
-        } catch (err) {
-          setStatus(`Merge error: ${err.message}`);
-        } finally {
-          mergeBtn.disabled = mergeFiles.length < 2;
-        }
-      });
-
-      const convInput = document.getElementById("convert-img-input");
-      const convList = document.getElementById("convert-img-list");
-      const convBtn = document.getElementById("convert-img-btn");
-      let convFiles = [];
-
-      convInput.addEventListener("change", () => {
-        convFiles = [...convInput.files];
-        renderList(convFiles, convList);
-        convBtn.disabled = convFiles.length === 0;
-      });
-
-      const fileToImg = (file) => new Promise((resolve, reject) => {
-        const img = new Image();
-        const url = URL.createObjectURL(file);
-        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-        img.onerror = reject;
-        img.src = url;
-      });
-
-      convBtn.addEventListener("click", async () => {
-        const mime = document.getElementById("convert-format").value;
-        const quality = Math.min(1, Math.max(0.1, Number(document.getElementById("convert-quality").value) || 0.9));
-        const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
-
-        convBtn.disabled = true;
-        setStatus("Converting images...");
-        for (const file of convFiles) {
-          const img = await fileToImg(file);
-          const canvas = document.createElement("canvas");
-          canvas.width = img.naturalWidth;
-          canvas.height = img.naturalHeight;
-          const ctx = canvas.getContext("2d");
-          if (mime === "image/jpeg") {
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-          }
-          ctx.drawImage(img, 0, 0);
-          const blob = await new Promise((res) => canvas.toBlob(res, mime, quality));
-          const base = file.name.replace(/\.[^.]+$/, "");
-          downloadBlob(blob, `${base}.${ext}`);
-        }
-        setStatus(`Converted ${convFiles.length} image(s).`);
-        convBtn.disabled = false;
-      });
-
-      const batchInput = document.getElementById("batch-pdf-input");
-      const batchList = document.getElementById("batch-pdf-list");
-      const batchBtn = document.getElementById("batch-pdf-btn");
-      let batchFiles = [];
-
-      batchInput.addEventListener("change", () => {
-        batchFiles = [...batchInput.files];
-        renderList(batchFiles, batchList);
-        batchBtn.disabled = batchFiles.length === 0;
-      });
-
-      batchBtn.addEventListener("click", async () => {
-        try {
-          batchBtn.disabled = true;
-          setStatus("Building PDF...");
-          const pdfDoc = await PDFDocument.create();
-          const pageSizeMode = document.getElementById("batch-page-size").value;
-
-          for (const file of batchFiles) {
-            const bytes = new Uint8Array(await file.arrayBuffer());
-            const isPng = file.type === "image/png" || file.name.toLowerCase().endsWith(".png");
-            const isWebp = file.type === "image/webp" || file.name.toLowerCase().endsWith(".webp");
-
-            let embedded;
-            if (isWebp) {
-              const img = await fileToImg(file);
-              const canvas = document.createElement("canvas");
-              canvas.width = img.naturalWidth;
-              canvas.height = img.naturalHeight;
-              canvas.getContext("2d").drawImage(img, 0, 0);
-              const pngBlob = await new Promise((r) => canvas.toBlob(r, "image/png"));
-              embedded = await pdfDoc.embedPng(new Uint8Array(await pngBlob.arrayBuffer()));
-            } else if (isPng) {
-              embedded = await pdfDoc.embedPng(bytes);
-            } else {
-              embedded = await pdfDoc.embedJpg(bytes);
-            }
-
-            const dims = embedded.scale(1);
-            if (pageSizeMode === "a4") {
-              const page = pdfDoc.addPage([595.28, 841.89]);
-              const scale = Math.min((595.28 - 40) / dims.width, (841.89 - 40) / dims.height);
-              const w = dims.width * scale;
-              const h = dims.height * scale;
-              page.drawImage(embedded, { x: (595.28 - w) / 2, y: (841.89 - h) / 2, width: w, height: h });
-            } else {
-              const page = pdfDoc.addPage([dims.width, dims.height]);
-              page.drawImage(embedded, { x: 0, y: 0, width: dims.width, height: dims.height });
-            }
-          }
-
-          const out = await pdfDoc.save();
-          downloadBlob(new Blob([out], { type: "application/pdf" }), "batch-images.pdf");
-          setStatus("Batch PDF downloaded.");
-        } catch (err) {
-          setStatus(`Batch PDF error: ${err.message}`);
-        } finally {
-          batchBtn.disabled = batchFiles.length === 0;
-        }
-      });
-    })();
-  </script>
+  <footer>THAKOR ARJUN • Free Browser-Based PDF &amp; Image Tools</footer>
 </body>
 </html>
