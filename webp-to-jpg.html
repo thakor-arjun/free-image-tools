@@ -1,194 +1,276 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WebP to JPG Free - THAKOR ARJUN</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f4f5f7;
-      color: #1f2937;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
     }
-    .nav {
+    .wrap {
+      max-width: 820px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+    .card {
       background: #ffffff;
-      border-bottom: 1px solid #e5e7eb;
-      padding: 0 24px;
-      height: 62px;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p.sub { margin: 0 0 20px; color: #4b5563; font-size: 14px; }
+    .dropzone {
+      border: 2px dashed #9ca3af;
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+      background: #f9fafb;
+      cursor: pointer;
+      display: block;
+    }
+    .dropzone input { display: none; }
+    .controls {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      font-size: 13px;
     }
-    .brand { text-decoration: none; font-weight: 800; font-size: 18px; color: #111827; }
-    .brand span { color: #e5322d; }
-    .links a { text-decoration: none; color: #e5322d; font-size: 13px; font-weight: 700; }
-    .wrap {
-      flex: 1;
-      max-width: 900px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 52px 20px;
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .thumb {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 6px;
+      background: #fff;
       text-align: center;
+      font-size: 11px;
     }
-    h1 { margin: 0 0 10px; font-size: 36px; font-weight: 800; color: #111827; }
-    .sub { margin: 0 auto 28px; max-width: 540px; color: #4b5563; line-height: 1.5; }
-    .btn {
-      display: inline-block;
-      background: #e5322d;
-      color: #ffffff;
+    .thumb img {
+      width: 100%;
+      height: 104px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    button {
       border: 0;
       border-radius: 10px;
-      padding: 15px 28px;
-      font-size: 16px;
+      padding: 12px 18px;
       font-weight: 700;
+      font-size: 14px;
       cursor: pointer;
     }
-    .btn:hover { background: #c92622; }
-    .controls {
-      margin-top: 16px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      font-size: 14px;
-      color: #374151;
-    }
-    .status { margin-top: 16px; font-size: 14px; color: #374151; min-height: 22px; }
-    .out {
-      margin-top: 26px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 14px;
-    }
-    .item {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .item img { width: 100%; border-radius: 8px; display: block; margin-bottom: 10px; }
-    .name { font-size: 12px; color: #6b7280; margin-bottom: 8px; word-break: break-all; }
-    .dl {
-      display: inline-block;
-      text-decoration: none;
-      background: #111827;
-      color: #ffffff;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    footer {
-      text-align: center;
-      padding: 18px;
-      font-size: 13px;
-      color: #6b7280;
-      background: #ffffff;
-      border-top: 1px solid #e5e7eb;
-    }
+    .btn-primary { background: #111827; color: #fff; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-light { background: #e5e7eb; color: #111827; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status { margin-top: 14px; font-size: 13px; color: #374151; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 </head>
 <body>
-  <nav class="nav">
-    <a class="brand" href="./">THAKOR <span>ARJUN</span></a>
-    <div class="links"><a href="./">ALL TOOLS</a></div>
-  </nav>
+  <div class="wrap">
+    <div class="card">
+      <h1>WebP to JPG Converter</h1>
+      <p class="sub">Convert WebP images into widely supported JPG files.</p>
 
-  <main class="wrap">
-    <h1>WebP to JPG</h1>
-    <p class="sub">Convert WebP images into crisp JPG files right in your browser. Files never leave your device.</p>
-    <input id="webpInput" type="file" accept="image/webp,.webp" multiple hidden />
-    <button id="pickBtn" class="btn" type="button">Select WebP images</button>
+      <label class="dropzone" for="webpInput">
+        <strong>Click to select WebP images</strong><br />
+        <span style="font-size:12px;color:#6b7280;">Single or multiple WebP files supported</span>
+        <input id="webpInput" type="file" accept="image/webp,.webp" multiple />
+      </label>
 
-    <div class="controls">
-      <label for="quality">JPG Quality:</label>
-      <input id="quality" type="range" min="0.5" max="1" step="0.05" value="0.92" />
-      <span id="qVal">92%</span>
+      <div class="controls">
+        <label for="qualityRange"><strong>JPG Quality:</strong> <span id="qualityVal">90%</span></label>
+        <input id="qualityRange" type="range" min="50" max="100" value="90" />
+      </div>
+
+      <div id="thumbs" class="thumbs"></div>
+
+      <div class="actions">
+        <button id="convertBtn" class="btn-primary" type="button" disabled>Convert to JPG</button>
+        <button id="downloadBtn" class="btn-success" type="button" disabled>Download JPG / ZIP</button>
+        <button id="clearBtn" class="btn-light" type="button">Reset</button>
+      </div>
+
+      <div id="status" class="status">Select WebP images to begin.</div>
     </div>
+  </div>
 
-    <div id="status" class="status"></div>
-    <div id="out" class="out"></div>
-  </main>
+  <!-- Ad-Gate Modal -->
+  <div id="adGateModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.65);align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:420px;background:#ffffff;border-radius:14px;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+      <h3 style="margin:0 0 6px;font-size:18px;color:#111827;">Preparing your JPG file</h3>
+      <div id="adGateCountdown" style="font-size:14px;font-weight:700;color:#dc2626;margin-bottom:12px;">5s</div>
+      <div id="adSlotContainer" style="min-height:84px;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;margin-bottom:14px;display:flex;align-items:center;justify-content:center;background:#f8fafc;"></div>
+      <button id="adGateDownloadBtn" type="button" disabled style="width:100%;padding:12px 16px;border:0;border-radius:10px;background:#10b981;color:#ffffff;font-weight:700;font-size:15px;cursor:pointer;">
+        Please wait (5s)
+      </button>
+    </div>
+  </div>
 
-  <footer>THAKOR ARJUN &bull; Free Browser-Based PDF &amp; Image Tools</footer>
-
+  <script src="ad-gate.js"></script>
   <script>
-    const input = document.getElementById("webpInput");
-    const pickBtn = document.getElementById("pickBtn");
-    const qualityEl = document.getElementById("quality");
-    const qValEl = document.getElementById("qVal");
-    const statusEl = document.getElementById("status");
-    const outEl = document.getElementById("out");
+    (() => {
+      const webpInput = document.getElementById("webpInput");
+      const qualityRange = document.getElementById("qualityRange");
+      const qualityVal = document.getElementById("qualityVal");
+      const thumbs = document.getElementById("thumbs");
+      const convertBtn = document.getElementById("convertBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusEl = document.getElementById("status");
 
-    qualityEl.addEventListener("input", () => {
-      qValEl.textContent = `${Math.round(Number(qualityEl.value) * 100)}%`;
-    });
+      let selectedFiles = [];
+      let convertedItems = [];
 
-    pickBtn.addEventListener("click", () => input.click());
-
-    function loadImage(file) {
-      return new Promise((resolve, reject) => {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          URL.revokeObjectURL(url);
-          resolve(img);
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          reject(new Error("load failed"));
-        };
-        img.src = url;
+      qualityRange.addEventListener("input", () => {
+        qualityVal.textContent = `${qualityRange.value}%`;
       });
-    }
 
-    input.addEventListener("change", async () => {
-      const files = Array.from(input.files || []);
-      if (!files.length) return;
-      outEl.innerHTML = "";
-      statusEl.textContent = "Converting WebP images...";
-      const quality = Number(qualityEl.value);
-      let doneCount = 0;
+      webpInput.addEventListener("change", () => {
+        selectedFiles = Array.from(webpInput.files || []);
+        convertedItems = [];
+        downloadBtn.disabled = true;
+        thumbs.innerHTML = "";
 
-      for (const file of files) {
-        try {
-          const img = await loadImage(file);
-          const canvas = document.createElement("canvas");
-          canvas.width = img.naturalWidth || img.width;
-          canvas.height = img.naturalHeight || img.height;
-          const ctx = canvas.getContext("2d");
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, 0, 0);
+        if (!selectedFiles.length) {
+          convertBtn.disabled = true;
+          statusEl.textContent = "Select WebP images to begin.";
+          return;
+        }
 
-          const jpgUrl = canvas.toDataURL("image/jpeg", quality);
-          const baseName = file.name.replace(/\.webp$/i, "") || "converted";
-          const outName = `${baseName}.jpg`;
-
+        selectedFiles.forEach((file) => {
+          const url = URL.createObjectURL(file);
           const card = document.createElement("div");
-          card.className = "item";
-          card.innerHTML = `
-            <img src="${jpgUrl}" alt="${outName}" />
-            <div class="name">${outName}</div>
-            <a class="dl" href="${jpgUrl}" download="${outName}">Download JPG</a>
-          `;
-          outEl.appendChild(card);
-          doneCount++;
-        } catch (_) {
-          // Skip invalid files and keep processing the rest
+          card.className = "thumb";
+          card.innerHTML = `<img src="${url}" alt="" /><div>${file.name}</div>`;
+          thumbs.appendChild(card);
+        });
+
+        convertBtn.disabled = false;
+        statusEl.textContent = `${selectedFiles.length} WebP file(s) ready.`;
+      });
+
+      function loadImageFromFile(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            resolve(img);
+          };
+          img.onerror = (err) => {
+            URL.revokeObjectURL(url);
+            reject(err);
+          };
+          img.src = url;
+        });
+      }
+
+      convertBtn.addEventListener("click", async () => {
+        if (!selectedFiles.length) return;
+        convertBtn.disabled = true;
+        downloadBtn.disabled = true;
+        convertedItems = [];
+        statusEl.textContent = "Converting WebP to JPG...";
+
+        try {
+          const quality = Number(qualityRange.value) / 100;
+
+          for (const file of selectedFiles) {
+            const img = await loadImageFromFile(file);
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth || img.width;
+            canvas.height = img.naturalHeight || img.height;
+
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0);
+
+            const blob = await new Promise((resolve) =>
+              canvas.toBlob(resolve, "image/jpeg", quality)
+            );
+            const baseName = file.name.replace(/\.webp$/i, "") || "image";
+            convertedItems.push({ fileName: `${baseName}.jpg`, blob });
+          }
+
+          downloadBtn.disabled = convertedItems.length === 0;
+          statusEl.textContent = `Converted ${convertedItems.length} JPG file(s).`;
+        } catch (err) {
+          console.error(err);
+          statusEl.textContent = "Conversion failed. Try another WebP image.";
+        } finally {
+          convertBtn.disabled = false;
+        }
+      });
+
+      function saveBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      async function triggerExport() {
+        if (!convertedItems.length) return;
+        if (convertedItems.length === 1) {
+          saveBlob(convertedItems[0].blob, convertedItems[0].fileName);
+          return;
+        }
+
+        if (window.JSZip) {
+          const zip = new window.JSZip();
+          convertedItems.forEach((item) => zip.file(item.fileName, item.blob));
+          const zipBlob = await zip.generateAsync({ type: "blob" });
+          saveBlob(zipBlob, "webp-to-jpg.zip");
+        } else {
+          convertedItems.forEach((item) => saveBlob(item.blob, item.fileName));
         }
       }
 
-      statusEl.textContent = doneCount
-        ? `Done! Converted ${doneCount} WebP file(s) to JPG.`
-        : "Could not convert selected WebP files.";
-      input.value = "";
-    });
+      downloadBtn.addEventListener("click", () => {
+        if (!convertedItems.length) return;
+        if (typeof window.openDownloadWithAdGate === "function") {
+          window.openDownloadWithAdGate(triggerExport, 5);
+        } else {
+          triggerExport();
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        selectedFiles = [];
+        convertedItems = [];
+        webpInput.value = "";
+        thumbs.innerHTML = "";
+        convertBtn.disabled = true;
+        downloadBtn.disabled = true;
+        statusEl.textContent = "Select WebP images to begin.";
+      });
+    })();
   </script>
 </body>
 </html>
