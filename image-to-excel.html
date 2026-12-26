@@ -8,199 +8,337 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: #f4f5f7;
       color: #1f2937;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
-    .nav {
+    header {
       background: #ffffff;
       border-bottom: 1px solid #e5e7eb;
-      padding: 0 24px;
-      height: 62px;
+      padding: 14px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      flex-wrap: wrap;
     }
     .brand {
-      text-decoration: none;
       font-weight: 800;
+      letter-spacing: 0.4px;
       font-size: 18px;
+      text-decoration: none;
       color: #111827;
-      white-space: nowrap;
     }
-    .brand span { color: #e5322d; }
-    .links {
+    .brand span { color: #dc2626; }
+    nav {
       display: flex;
       gap: 18px;
       flex-wrap: wrap;
-      flex-shrink: 0;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
     }
-    .links a { text-decoration: none; color: #374151; white-space: nowrap; }
-    .links a:hover, .links a.active { color: #e5322d; }
-    .hero {
+    nav a {
+      text-decoration: none;
+      color: #374151;
+    }
+    nav a.active { color: #dc2626; }
+
+    main {
       flex: 1;
-      max-width: 820px;
+      max-width: 780px;
       width: 100%;
-      margin: 0 auto;
-      padding: 56px 20px 44px;
+      margin: 40px auto;
+      padding: 0 18px;
       text-align: center;
     }
-    h1 { margin: 0 0 10px; font-size: 40px; font-weight: 800; color: #111827; }
-    .sub {
-      margin: 0 auto 32px;
-      max-width: 600px;
-      font-size: 18px;
+    h1 {
+      margin: 0 0 10px;
+      font-size: 36px;
+      color: #111827;
+    }
+    .subtitle {
+      margin: 0 auto 26px;
+      max-width: 560px;
       color: #4b5563;
+      font-size: 15px;
       line-height: 1.5;
     }
-    .cta-btn {
-      display: inline-block;
-      background: #e5322d;
-      color: #ffffff;
-      font-size: 22px;
-      font-weight: 700;
-      padding: 20px 44px;
-      border-radius: 12px;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(229, 50, 45, 0.25);
-    }
-    .cta-btn:hover { background: #c92622; }
-    .hint { margin-top: 10px; font-size: 13px; color: #6b7280; }
-    .panel {
-      margin: 28px auto 0;
+
+    .card {
       background: #ffffff;
       border: 1px solid #e5e7eb;
       border-radius: 14px;
-      padding: 20px;
-      text-align: left;
-      display: none;
-    }
-    .actions {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
     }
     .btn {
-      background: #111827;
-      color: #fff;
-      border: 0;
-      padding: 12px 20px;
+      border: none;
       border-radius: 10px;
+      padding: 14px 26px;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
     }
-    .btn.secondary { background: #059669; }
-    textarea {
-      width: 100%;
-      min-height: 170px;
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
-    .status { margin-top: 10px; font-size: 14px; font-weight: 600; color: #059669; }
-    footer {
-      text-align: center;
-      padding: 18px;
+    .btn-red {
+      background: #dc2626;
+      color: #ffffff;
+      min-width: 220px;
+    }
+    .btn-green {
+      background: #059669;
+      color: #ffffff;
+      min-width: 220px;
+      margin-top: 16px;
+    }
+    .hint {
+      margin: 12px 0 0;
       font-size: 13px;
       color: #6b7280;
-      background: #ffffff;
-      border-top: 1px solid #e5e7eb;
+    }
+
+    .preview-wrap {
+      margin-top: 20px;
+      display: none;
+    }
+    .preview-wrap img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      object-fit: contain;
+    }
+    .file-name {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #374151;
+      font-weight: 600;
+    }
+
+    .status-box {
+      margin-top: 18px;
+    }
+    #statusText {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+    #statusText.success { color: #059669; }
+    #statusText.error { color: #dc2626; }
+    progress {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: none;
     }
   </style>
 </head>
 <body>
-  <nav class="nav">
-    <a class="brand" href="./">THAKOR <span>ARJUN</span></a>
-    <div class="links">
+  <header>
+    <a class="brand" href="./index.html">THAKOR <span>ARJUN</span></a>
+    <nav>
       <a href="./jpg-to-pdf.html">JPG TO PDF</a>
       <a href="./pdf-to-jpg.html">PDF TO JPG</a>
-      <a href="./image-to-excel.html" class="active">IMAGE TO EXCEL</a>
-      <a href="./">ALL TOOLS</a>
-    </div>
-  </nav>
+      <a class="active" href="./image-to-excel.html">IMAGE TO EXCEL</a>
+      <a href="./index.html">ALL TOOLS</a>
+    </nav>
+  </header>
 
-  <main class="hero">
+  <main>
     <h1>Image to Excel</h1>
-    <p class="sub">Extract text and table rows from images using browser OCR, then download as an Excel (.xlsx) file.</p>
+    <p class="subtitle">
+      Select an image and convert table rows directly into an Excel (.xlsx) download.
+    </p>
 
-    <label for="imgInput" class="cta-btn">Select Image</label>
-    <input id="imgInput" type="file" accept="image/*" hidden />
-    <div class="hint">Best results with clear printed tables or receipts</div>
+    <div class="card">
+      <input type="file" id="imageInput" accept="image/*" hidden />
+      <button type="button" class="btn btn-red" id="selectImageBtn">Select Image</button>
+      <p class="hint">Best results with clear printed tables, invoices, or receipts</p>
 
-    <div id="panel" class="panel">
-      <div class="actions">
-        <button id="runOcr" class="btn" type="button">Extract Text (OCR)</button>
-        <button id="exportXlsx" class="btn secondary" type="button" disabled>Download Excel (.xlsx)</button>
+      <div class="preview-wrap" id="previewWrap">
+        <img id="previewImg" alt="Selected preview" />
+        <div class="file-name" id="fileName"></div>
       </div>
-      <textarea id="output" placeholder="Extracted lines will appear here. You can edit before exporting..."></textarea>
-      <div id="status" class="status"></div>
+
+      <button type="button" class="btn btn-green" id="convertBtn" disabled>
+        Convert to Excel
+      </button>
+
+      <div class="status-box">
+        <p id="statusText">Choose an image to start.</p>
+        <progress id="ocrProgress" value="0" max="100"></progress>
+      </div>
     </div>
   </main>
-
-  <footer>THAKOR ARJUN • Free Browser-Based PDF &amp; Image Tools</footer>
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script>
-    const imgInput = document.getElementById("imgInput");
-    const panel = document.getElementById("panel");
-    const runOcr = document.getElementById("runOcr");
-    const exportXlsx = document.getElementById("exportXlsx");
-    const output = document.getElementById("output");
-    const statusEl = document.getElementById("status");
-    let currentFile = null;
+    const imageInput = document.getElementById("imageInput");
+    const selectImageBtn = document.getElementById("selectImageBtn");
+    const convertBtn = document.getElementById("convertBtn");
+    const previewWrap = document.getElementById("previewWrap");
+    const previewImg = document.getElementById("previewImg");
+    const fileNameEl = document.getElementById("fileName");
+    const statusText = document.getElementById("statusText");
+    const ocrProgress = document.getElementById("ocrProgress");
 
-    imgInput.addEventListener("change", () => {
-      currentFile = imgInput.files && imgInput.files[0];
-      if (!currentFile) return;
-      panel.style.display = "block";
-      output.value = "";
-      exportXlsx.disabled = true;
-      statusEl.textContent = `Selected: ${currentFile.name}`;
-    });
+    let selectedFile = null;
+    let workerPromise = null;
 
-    runOcr.addEventListener("click", async () => {
-      if (!currentFile) return;
-      runOcr.disabled = true;
-      statusEl.textContent = "Reading image with OCR (first run may take a few seconds)...";
-      try {
-        const res = await Tesseract.recognize(currentFile, "eng");
-        output.value = (res.data && res.data.text || "").trim();
-        exportXlsx.disabled = !output.value;
-        statusEl.textContent = "OCR complete. Review rows if needed, then download Excel.";
-      } catch (e) {
-        statusEl.textContent = "OCR error: " + e.message;
-      } finally {
-        runOcr.disabled = false;
+    function setStatus(msg, type = "") {
+      statusText.textContent = msg;
+      statusText.className = type;
+    }
+
+    function getWorker() {
+      if (!workerPromise) {
+        workerPromise = Tesseract.createWorker("eng", 1, {
+          logger: (m) => {
+            if (m.status === "recognizing text" && typeof m.progress === "number") {
+              const pct = Math.round(m.progress * 100);
+              ocrProgress.style.display = "block";
+              ocrProgress.value = pct;
+              setStatus(`Converting to Excel... ${pct}%`);
+            } else if (m.status) {
+              setStatus(`Preparing OCR (${m.status})...`);
+            }
+          }
+        });
       }
+      return workerPromise;
+    }
+
+    async function resizeImageToCanvas(file, maxSide = 1800) {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close?.();
+      return canvas;
+    }
+
+    function parseLinesToRows(data) {
+      // Prefer word-level Y-coordinate grouping when available for cleaner columns
+      if (Array.isArray(data.words) && data.words.length > 0) {
+        const cleanedWords = data.words
+          .map((w) => ({
+            text: (w.text || "").trim(),
+            x0: w.bbox?.x0 ?? 0,
+            y0: w.bbox?.y0 ?? 0,
+            h: (w.bbox?.y1 ?? 0) - (w.bbox?.y0 ?? 0)
+          }))
+          .filter((w) => w.text.length > 0);
+
+        if (cleanedWords.length > 0) {
+          cleanedWords.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
+          const lines = [];
+          for (const w of cleanedWords) {
+            const line = lines.find((l) => Math.abs(l.y - w.y0) <= Math.max(10, w.h * 0.6));
+            if (line) {
+              line.words.push(w);
+            } else {
+              lines.push({ y: w.y0, words: [w] });
+            }
+          }
+          return lines.map((line) => {
+            line.words.sort((a, b) => a.x0 - b.x0);
+            const cells = [];
+            let current = line.words[0].text;
+            let prevX = line.words[0].x0 + line.words[0].text.length * 8;
+            for (let i = 1; i < line.words.length; i++) {
+              const w = line.words[i];
+              const gap = w.x0 - prevX;
+              if (gap > 36) {
+                cells.push(current.trim());
+                current = w.text;
+              } else {
+                current += " " + w.text;
+              }
+              prevX = w.x0 + w.text.length * 8;
+            }
+            cells.push(current.trim());
+            return cells;
+          });
+        }
+      }
+
+      return (data.text || "")
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) =>
+          line.includes("|")
+            ? line.split("|").map((c) => c.trim())
+            : line.split(/\s{2,}|\t/).map((c) => c.trim())
+        );
+    }
+
+    selectImageBtn.addEventListener("click", () => imageInput.click());
+
+    imageInput.addEventListener("change", () => {
+      const file = imageInput.files?.[0];
+      if (!file) return;
+      selectedFile = file;
+
+      const url = URL.createObjectURL(file);
+      previewImg.src = url;
+      previewImg.onload = () => URL.revokeObjectURL(url);
+      fileNameEl.textContent = file.name;
+      previewWrap.style.display = "block";
+
+      convertBtn.disabled = false;
+      ocrProgress.style.display = "none";
+      ocrProgress.value = 0;
+      setStatus("Ready. Click Convert to Excel.");
     });
 
-    exportXlsx.addEventListener("click", () => {
-      const rows = output.value
-        .split(/\r?\n/)
-        .map(line => line.trim())
-        .filter(Boolean)
-        .map(line => line.split(/\t+|\s{2,}|\s*\|\s*/));
+    convertBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
 
-      const wb = XLSX.utils.book_new();
-      const ws = XLSX.utils.aoa_to_sheet(rows.length ? rows : [["No data"]]);
-      XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
-      XLSX.writeFile(wb, "thakor-arjun-image-data.xlsx");
-      statusEl.textContent = "Excel (.xlsx) downloaded!";
+      selectImageBtn.disabled = true;
+      convertBtn.disabled = true;
+      ocrProgress.style.display = "block";
+      ocrProgress.value = 5;
+      setStatus("Resizing image for faster OCR...");
+
+      try {
+        const canvas = await resizeImageToCanvas(selectedFile, 1800);
+        const worker = await getWorker();
+
+        const { data } = await worker.recognize(canvas);
+        const rows = parseLinesToRows(data);
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(
+          rows.length ? rows : [["No text detected in image"]]
+        );
+        XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+
+        const baseName = selectedFile.name.replace(/\.[^.]+$/, "") || "converted";
+        XLSX.writeFile(wb, `${baseName}.xlsx`);
+
+        ocrProgress.value = 100;
+        setStatus("Excel (.xlsx) downloaded!", "success");
+      } catch (err) {
+        console.error(err);
+        setStatus("Conversion failed. Please try a clearer image.", "error");
+      } finally {
+        selectImageBtn.disabled = false;
+        convertBtn.disabled = false;
+      }
     });
   </script>
 </body>
