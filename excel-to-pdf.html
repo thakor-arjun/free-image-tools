@@ -3,36 +3,282 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Excel to PDF</title>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <title>Excel to PDF Free - THAKOR ARJUN</title>
   <style>
-    body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;background:#f8fafc}
-    .card{background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
-    button{padding:10px 18px;border:0;border-radius:8px;background:#dc2626;color:#fff;cursor:pointer;margin-top:12px}
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p.sub { margin: 0 0 20px; color: #4b5563; font-size: 14px; }
+    .dropzone {
+      border: 2px dashed #9ca3af;
+      border-radius: 12px;
+      padding: 26px;
+      text-align: center;
+      background: #f9fafb;
+      cursor: pointer;
+      display: block;
+    }
+    .dropzone input { display: none; }
+    .preview-box {
+      margin-top: 18px;
+      overflow: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 12px;
+      max-height: 420px;
+    }
+    table.sheet-table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 12px;
+      background: #ffffff;
+      color: #111827;
+    }
+    table.sheet-table th,
+    table.sheet-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    table.sheet-table th { background: #f1f5f9; font-weight: 700; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    button, select {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    select {
+      background: #f3f4f6;
+      color: #111827;
+      border: 1px solid #d1d5db;
+    }
+    .btn-primary { background: #111827; color: #fff; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-light { background: #e5e7eb; color: #111827; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status { margin-top: 14px; font-size: 13px; color: #374151; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body>
-  <div class="card">
-    <h2>Excel to PDF</h2>
-    <input type="file" id="xlInput" accept=".xlsx,.xls,.csv" />
-    <button id="gen">Download PDF</button>
+  <div class="wrap">
+    <div class="card">
+      <h1>Excel to PDF Converter</h1>
+      <p class="sub">Export Excel tables into clean, printable PDF documents.</p>
+
+      <label class="dropzone" for="excelInput">
+        <strong>Click to select an Excel/CSV file</strong><br />
+        <span style="font-size:12px;color:#6b7280;">.xlsx, .xls, .csv supported</span>
+        <input id="excelInput" type="file" accept=".xlsx,.xls,.csv" />
+      </label>
+
+      <div class="actions">
+        <select id="sheetSelect" disabled>
+          <option value="">Select sheet</option>
+        </select>
+        <select id="orientationSelect">
+          <option value="landscape">Landscape</option>
+          <option value="portrait">Portrait</option>
+        </select>
+        <button id="buildBtn" class="btn-primary" type="button" disabled>Prepare PDF</button>
+        <button id="downloadBtn" class="btn-success" type="button" disabled>Download PDF</button>
+        <button id="clearBtn" class="btn-light" type="button">Reset</button>
+      </div>
+
+      <div id="previewBox" class="preview-box">
+        <div id="tableWrap" style="color:#6b7280;font-size:13px;">No spreadsheet loaded yet.</div>
+      </div>
+
+      <div id="status" class="status">Select an Excel file to begin.</div>
+    </div>
   </div>
+
+  <!-- Ad-Gate Modal -->
+  <div id="adGateModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.65);align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:420px;background:#ffffff;border-radius:14px;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+      <h3 style="margin:0 0 6px;font-size:18px;color:#111827;">Preparing your PDF</h3>
+      <div id="adGateCountdown" style="font-size:14px;font-weight:700;color:#dc2626;margin-bottom:12px;">5s</div>
+      <div id="adSlotContainer" style="min-height:84px;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;margin-bottom:14px;display:flex;align-items:center;justify-content:center;background:#f8fafc;"></div>
+      <button id="adGateDownloadBtn" type="button" disabled style="width:100%;padding:12px 16px;border:0;border-radius:10px;background:#10b981;color:#ffffff;font-weight:700;font-size:15px;cursor:pointer;">
+        Please wait (5s)
+      </button>
+    </div>
+  </div>
+
+  <script src="ad-gate.js"></script>
   <script>
-    document.getElementById('gen').addEventListener('click', async () => {
-      const file = document.getElementById('xlInput').files[0]; if (!file) return alert('Excel file select karo.');
-      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      let y = 20;
-      rows.forEach(r => {
-        doc.text(r.map(v => String(v ?? '')).join(' | ').slice(0, 110), 14, y);
-        y += 8;
-        if (y > 280) { doc.addPage(); y = 20; }
+    (() => {
+      const excelInput = document.getElementById("excelInput");
+      const sheetSelect = document.getElementById("sheetSelect");
+      const orientationSelect = document.getElementById("orientationSelect");
+      const buildBtn = document.getElementById("buildBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const tableWrap = document.getElementById("tableWrap");
+      const statusEl = document.getElementById("status");
+
+      let workbook = null;
+      let currentRows = [];
+      let pdfBlob = null;
+      let baseFileName = "spreadsheet";
+
+      function renderSheet(sheetName) {
+        if (!workbook || !sheetName || !window.XLSX) return;
+        const ws = workbook.Sheets[sheetName];
+        currentRows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+        const maxCols = currentRows.reduce((m, r) => Math.max(m, r.length), 0);
+        const table = document.createElement("table");
+        table.className = "sheet-table";
+
+        currentRows.slice(0, 120).forEach((row, idx) => {
+          const tr = document.createElement("tr");
+          for (let c = 0; c < Math.max(maxCols, 1); c++) {
+            const cell = document.createElement(idx === 0 ? "th" : "td");
+            cell.textContent = row[c] ?? "";
+            tr.appendChild(cell);
+          }
+          table.appendChild(tr);
+        });
+
+        tableWrap.innerHTML = "";
+        tableWrap.appendChild(table);
+        pdfBlob = null;
+        downloadBtn.disabled = true;
+        buildBtn.disabled = false;
+      }
+
+      excelInput.addEventListener("change", async () => {
+        const file = excelInput.files && excelInput.files[0];
+        if (!file || !window.XLSX) return;
+
+        baseFileName = file.name.replace(/\.[^.]+$/, "") || "spreadsheet";
+        statusEl.textContent = "Reading spreadsheet...";
+
+        try {
+          const buffer = await file.arrayBuffer();
+          workbook = window.XLSX.read(buffer, { type: "array" });
+
+          sheetSelect.innerHTML = "";
+          workbook.SheetNames.forEach((name) => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            sheetSelect.appendChild(opt);
+          });
+
+          sheetSelect.disabled = false;
+          renderSheet(workbook.SheetNames[0]);
+          statusEl.textContent = `Loaded ${workbook.SheetNames.length} sheet(s). Click Prepare PDF.`;
+        } catch (err) {
+          console.error(err);
+          statusEl.textContent = "Could not read spreadsheet.";
+        }
       });
-      doc.save('excel-export.pdf');
-    });
+
+      sheetSelect.addEventListener("change", () => {
+        renderSheet(sheetSelect.value);
+      });
+
+      buildBtn.addEventListener("click", () => {
+        if (!currentRows.length || !window.jspdf?.jsPDF) return;
+        buildBtn.disabled = true;
+        statusEl.textContent = "Generating PDF...";
+
+        try {
+          const { jsPDF } = window.jspdf;
+          const orientation = orientationSelect.value === "portrait" ? "p" : "l";
+          const doc = new jsPDF({ orientation, unit: "pt", format: "a4" });
+
+          const head = [currentRows[0].map((v) => String(v ?? ""))];
+          const body = currentRows.slice(1).map((r) => r.map((v) => String(v ?? "")));
+
+          if (typeof doc.autoTable === "function") {
+            doc.autoTable({
+              head,
+              body,
+              styles: { fontSize: 8, cellPadding: 4 },
+              headStyles: { fillColor: [17, 24, 39] }
+            });
+          } else {
+            const lines = currentRows.map((r) => r.join(" | "));
+            doc.setFontSize(9);
+            doc.text(lines.slice(0, 60), 36, 40);
+          }
+
+          pdfBlob = doc.output("blob");
+          downloadBtn.disabled = false;
+          statusEl.textContent = "PDF ready. Click Download PDF.";
+        } catch (err) {
+          console.error(err);
+          statusEl.textContent = "Failed to generate PDF.";
+        } finally {
+          buildBtn.disabled = false;
+        }
+      });
+
+      function triggerPdfDownload() {
+        if (!pdfBlob) return;
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${baseFileName}-${sheetSelect.value || "sheet"}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      downloadBtn.addEventListener("click", () => {
+        if (!pdfBlob) return;
+        if (typeof window.openDownloadWithAdGate === "function") {
+          window.openDownloadWithAdGate(triggerPdfDownload, 5);
+        } else {
+          triggerPdfDownload();
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        workbook = null;
+        currentRows = [];
+        pdfBlob = null;
+        excelInput.value = "";
+        sheetSelect.innerHTML = '<option value="">Select sheet</option>';
+        sheetSelect.disabled = true;
+        buildBtn.disabled = true;
+        downloadBtn.disabled = true;
+        tableWrap.innerHTML = '<div style="color:#6b7280;font-size:13px;">No spreadsheet loaded yet.</div>';
+        statusEl.textContent = "Select an Excel file to begin.";
+      });
+    })();
   </script>
 </body>
 </html>
