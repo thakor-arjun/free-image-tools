@@ -18,27 +18,26 @@
   function keepSlotClean() {
     const slot = document.getElementById(SLOT_ID);
     if (!slot) return;
-    // Duplicate script injection avoid karne ke liye slot ke andar naye <script> tags na daalein
-    slot.querySelectorAll("script").forEach((el) => el.remove());
+    slot.querySelectorAll("iframe, script").forEach((el) => {
+      if (!el.dataset || !el.dataset.keepAd) {
+        el.remove();
+      }
+    });
   }
 
-  function setModalVisible(visible) {
-    const modal = document.getElementById(MODAL_ID);
-    if (!modal) return;
-    modal.classList.toggle("open", visible);
-    modal.setAttribute("aria-hidden", String(!visible));
-  }
-
-  function triggerDownload(action) {
+  function runPendingDownload() {
+    const action = pendingDownload;
+    pendingDownload = null;
     if (typeof action === "function") {
       action();
-    } else if (typeof action === "string" && action) {
-      const a = document.createElement("a");
-      a.href = action;
-      a.download = "";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+    }
+  }
+
+  function closeModal() {
+    clearActiveTimer();
+    const modal = document.getElementById(MODAL_ID);
+    if (modal) {
+      modal.style.display = "none";
     }
   }
 
@@ -56,25 +55,54 @@
     }
   }
 
+  function bindModalEvents() {
+    const modal = document.getElementById(MODAL_ID);
+    const btn = document.getElementById(DOWNLOAD_BTN_ID);
+
+    if (btn && !btn.dataset.adGateBound) {
+      btn.dataset.adGateBound = "true";
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        closeModal();
+        runPendingDownload();
+      });
+    }
+
+    if (modal && !modal.dataset.adGateBackdropBound) {
+      modal.dataset.adGateBackdropBound = "true";
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) {
+          closeModal();
+        }
+      });
+    }
+  }
+
   function openDownloadWithAdGate(downloadAction, seconds = DEFAULT_SECONDS) {
     clearActiveTimer();
     keepSlotClean();
+    bindModalEvents();
 
     pendingDownload = downloadAction;
-    let remaining = Math.max(1, Number(seconds) || DEFAULT_SECONDS);
 
+    const modal = document.getElementById(MODAL_ID);
     const countdownEl = document.getElementById(COUNTDOWN_ID);
     const btn = document.getElementById(DOWNLOAD_BTN_ID);
 
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = `Please wait (${remaining}s)`;
+    // Fallback if modal markup is not present on a page
+    if (!modal || !btn) {
+      runPendingDownload();
+      return;
     }
+
+    let remaining = Math.max(1, Number(seconds) || DEFAULT_SECONDS);
+
+    modal.style.display = "flex";
+    btn.disabled = true;
+    btn.textContent = `Please wait (${remaining}s)`;
     if (countdownEl) {
       countdownEl.textContent = `${remaining}s`;
     }
-
-    setModalVisible(true);
 
     activeTimer = setInterval(() => {
       remaining -= 1;
@@ -91,32 +119,6 @@
     }, 1000);
   }
 
-  function closeAdGate() {
-    clearActiveTimer();
-    pendingDownload = null;
-    setModalVisible(false);
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    keepSlotClean();
-
-    const btn = document.getElementById(DOWNLOAD_BTN_ID);
-    if (btn) {
-      btn.addEventListener("click", () => {
-        if (btn.disabled) return;
-        const action = pendingDownload;
-        closeAdGate();
-        triggerDownload(action);
-      });
-    }
-
-    document.addEventListener("click", (e) => {
-      if (e.target.closest("[data-close-ad-gate]")) {
-        closeAdGate();
-      }
-    });
-  });
-
   window.openDownloadWithAdGate = openDownloadWithAdGate;
-  window.closeAdGate = closeAdGate;
+  window.closeAdGateModal = closeModal;
 })();
