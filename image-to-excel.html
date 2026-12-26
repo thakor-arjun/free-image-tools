@@ -105,7 +105,6 @@
     #statusText.error { color: #dc2626; }
     progress { width: 100%; height: 10px; border-radius: 999px; display: none; }
 
-    /* Result Sheet Section */
     .result-box {
       margin-top: 24px;
       display: none;
@@ -217,8 +216,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="./ad-gate.js"></script>
   <script>
-    // Optional serverless Table/Vision OCR endpoint for higher accuracy
     const OPTIONAL_API_ENDPOINT = "";
 
     const imageInput = document.getElementById("imageInput");
@@ -422,7 +421,7 @@
       for (const r of rows) {
         for (const w of r.words) {
           const cx = (w.x0 + w.x1) / 2;
-          const hit = clusters.find((c) => Math.abs(c.cx - cx) <= 68);
+          const hit = clusters.find((c) => Math.abs(c.cx - cx) <= 95);
           if (hit) {
             hit.cx = (hit.cx * hit.n + cx) / (hit.n + 1);
             hit.n += 1;
@@ -435,7 +434,7 @@
 
       const cols = [];
       for (const c of clusters) {
-        if (!cols.length || c.cx - cols[cols.length - 1] > 55) cols.push(c.cx);
+        if (!cols.length || c.cx - cols[cols.length - 1] > 80) cols.push(c.cx);
       }
 
       const matrix = rows.map((r) => {
@@ -580,7 +579,7 @@
       }
     });
 
-    downloadXlsxBtn.addEventListener("click", async () => {
+    async function exportExcelNow() {
       if (!gridData.length) return;
       const wb = new ExcelJS.Workbook();
       const ws = wb.addWorksheet("Sheet1");
@@ -632,6 +631,15 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
       setStatus("Excel (.xlsx) downloaded!", "success");
+    }
+
+    downloadXlsxBtn.addEventListener("click", () => {
+      if (!gridData.length) return;
+      if (typeof window.openDownloadWithAdGate === "function") {
+        window.openDownloadWithAdGate(exportExcelNow, 5);
+      } else {
+        exportExcelNow();
+      }
     });
   </script>
 </body>
