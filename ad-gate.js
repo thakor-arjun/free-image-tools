@@ -1,64 +1,122 @@
-(function () {
-  function createModal() {
-    if (document.getElementById("adGateModal")) return;
+(() => {
+  const DEFAULT_SECONDS = 5;
+  const MODAL_ID = "adGateModal";
+  const SLOT_ID = "adSlotContainer";
+  const COUNTDOWN_ID = "adGateCountdown";
+  const DOWNLOAD_BTN_ID = "adGateDownloadBtn";
 
-    const div = document.createElement("div");
-    div.innerHTML = `
-      <div id="adGateModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center; padding:16px;">
-        <div style="background:#fff; border-radius:12px; max-width:420px; width:100%; padding:20px; text-align:center;">
-          <h3 style="margin:0 0 10px;">Advertisement</h3>
-          <div id="adSlotContainer" style="min-height:160px; border:1px dashed #cbd5e1; border-radius:8px; display:flex; align-items:center; justify-content:center; margin-bottom:12px;">
-            <span style="color:#6b7280; font-size:13px;">Yahan apna Ad code aayega</span>
-          </div>
-          <p id="adTimerText" style="margin:0 0 12px; font-weight:700;">5 seconds...</p>
-          <button id="confirmDownloadBtn" disabled style="padding:10px 18px; border:0; border-radius:8px; background:#059669; color:#fff; font-weight:700; cursor:pointer;">Download Now</button>
-          <button id="closeAdModalBtn" style="margin-left:8px; padding:10px 14px; border:1px solid #ccc; border-radius:8px; background:#fff; cursor:pointer;">Cancel</button>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(div.firstElementChild);
+  let activeTimer = null;
+  let pendingDownload = null;
 
-    let onDownload = null;
-    let timer = null;
-
-    const modal = document.getElementById("adGateModal");
-    const btn = document.getElementById("confirmDownloadBtn");
-    const cancelBtn = document.getElementById("closeAdModalBtn");
-    const text = document.getElementById("adTimerText");
-
-    function close() {
-      clearInterval(timer);
-      onDownload = null;
-      modal.style.display = "none";
+  function clearActiveTimer() {
+    if (activeTimer !== null) {
+      clearInterval(activeTimer);
+      activeTimer = null;
     }
-
-    btn.onclick = () => {
-      const fn = onDownload;
-      close();
-      if (fn) fn();
-    };
-    cancelBtn.onclick = close;
-
-    window.openDownloadWithAdGate = function (fn, sec = 5) {
-      onDownload = fn;
-      clearInterval(timer);
-      let left = sec;
-      btn.disabled = true;
-      text.textContent = `Download ${left}s mein shuru hoga...`;
-      modal.style.display = "flex";
-
-      timer = setInterval(() => {
-        left--;
-        if (left <= 0) {
-          clearInterval(timer);
-          text.textContent = "Ab Download Now dabayein.";
-          btn.disabled = false;
-        } else {
-          text.textContent = `Download ${left}s mein shuru hoga...`;
-        }
-      }, 1000);
-    };
   }
 
-  document.addEventListener("DOMContentLoaded", createModal);
+  function keepSlotClean() {
+    const slot = document.getElementById(SLOT_ID);
+    if (!slot) return;
+    // Duplicate script injection avoid karne ke liye slot ke andar naye <script> tags na daalein
+    slot.querySelectorAll("script").forEach((el) => el.remove());
+  }
+
+  function setModalVisible(visible) {
+    const modal = document.getElementById(MODAL_ID);
+    if (!modal) return;
+    modal.classList.toggle("open", visible);
+    modal.setAttribute("aria-hidden", String(!visible));
+  }
+
+  function triggerDownload(action) {
+    if (typeof action === "function") {
+      action();
+    } else if (typeof action === "string" && action) {
+      const a = document.createElement("a");
+      a.href = action;
+      a.download = "";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+  }
+
+  function finishCountdown() {
+    clearActiveTimer();
+    const countdownEl = document.getElementById(COUNTDOWN_ID);
+    const btn = document.getElementById(DOWNLOAD_BTN_ID);
+
+    if (countdownEl) {
+      countdownEl.textContent = "Ready";
+    }
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Download Now";
+    }
+  }
+
+  function openDownloadWithAdGate(downloadAction, seconds = DEFAULT_SECONDS) {
+    clearActiveTimer();
+    keepSlotClean();
+
+    pendingDownload = downloadAction;
+    let remaining = Math.max(1, Number(seconds) || DEFAULT_SECONDS);
+
+    const countdownEl = document.getElementById(COUNTDOWN_ID);
+    const btn = document.getElementById(DOWNLOAD_BTN_ID);
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = `Please wait (${remaining}s)`;
+    }
+    if (countdownEl) {
+      countdownEl.textContent = `${remaining}s`;
+    }
+
+    setModalVisible(true);
+
+    activeTimer = setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        finishCountdown();
+        return;
+      }
+      if (countdownEl) {
+        countdownEl.textContent = `${remaining}s`;
+      }
+      if (btn) {
+        btn.textContent = `Please wait (${remaining}s)`;
+      }
+    }, 1000);
+  }
+
+  function closeAdGate() {
+    clearActiveTimer();
+    pendingDownload = null;
+    setModalVisible(false);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    keepSlotClean();
+
+    const btn = document.getElementById(DOWNLOAD_BTN_ID);
+    if (btn) {
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        const action = pendingDownload;
+        closeAdGate();
+        triggerDownload(action);
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("[data-close-ad-gate]")) {
+        closeAdGate();
+      }
+    });
+  });
+
+  window.openDownloadWithAdGate = openDownloadWithAdGate;
+  window.closeAdGate = closeAdGate;
 })();
