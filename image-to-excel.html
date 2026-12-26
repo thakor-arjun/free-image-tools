@@ -40,28 +40,21 @@
       font-size: 13px;
       font-weight: 600;
     }
-    nav a {
-      text-decoration: none;
-      color: #374151;
-    }
+    nav a { text-decoration: none; color: #374151; }
     nav a.active { color: #dc2626; }
 
     main {
       flex: 1;
-      max-width: 820px;
+      max-width: 1040px;
       width: 100%;
-      margin: 36px auto;
+      margin: 32px auto;
       padding: 0 18px;
       text-align: center;
     }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 36px;
-      color: #111827;
-    }
+    h1 { margin: 0 0 8px; font-size: 36px; color: #111827; }
     .subtitle {
-      margin: 0 auto 24px;
-      max-width: 600px;
+      margin: 0 auto 22px;
+      max-width: 640px;
       color: #4b5563;
       font-size: 15px;
       line-height: 1.5;
@@ -70,57 +63,102 @@
       background: #ffffff;
       border: 1px solid #e5e7eb;
       border-radius: 14px;
-      padding: 28px;
+      padding: 24px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
-    }
-    .controls-row {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 14px;
-      font-size: 13px;
-      color: #374151;
-    }
-    .controls-row label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      padding: 7px 12px;
-      border-radius: 8px;
-      cursor: pointer;
     }
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 14px 26px;
-      font-size: 16px;
+      padding: 12px 20px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      transition: opacity 0.15s ease;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-red { background: #dc2626; color: #ffffff; min-width: 220px; }
-    .btn-green { background: #059669; color: #ffffff; min-width: 240px; margin-top: 16px; }
-    .hint { margin: 12px 0 0; font-size: 13px; color: #6b7280; }
+    .btn-red { background: #dc2626; color: #ffffff; min-width: 210px; }
+    .btn-green { background: #059669; color: #ffffff; }
+    .btn-dark { background: #111827; color: #ffffff; }
+    .btn-light { background: #f3f4f6; color: #111827; border: 1px solid #d1d5db; }
 
-    .preview-wrap { margin-top: 20px; display: none; }
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .hint { margin: 10px 0 0; font-size: 13px; color: #6b7280; }
+
+    .preview-wrap { margin-top: 16px; display: none; }
     .preview-wrap img {
       max-width: 100%;
-      max-height: 260px;
+      max-height: 220px;
       border-radius: 10px;
       border: 1px solid #e5e7eb;
       object-fit: contain;
     }
-    .file-name { margin-top: 8px; font-size: 13px; color: #374151; font-weight: 600; }
+    .file-name { margin-top: 6px; font-size: 13px; font-weight: 600; color: #374151; }
 
-    .status-box { margin-top: 18px; }
-    #statusText { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: #1f2937; }
+    .status-box { margin-top: 16px; }
+    #statusText { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
     #statusText.success { color: #059669; }
     #statusText.error { color: #dc2626; }
     progress { width: 100%; height: 10px; border-radius: 999px; display: none; }
+
+    /* Result Sheet Section */
+    .result-box {
+      margin-top: 24px;
+      display: none;
+      text-align: left;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .result-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: #f9fafb;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .result-title { font-weight: 700; font-size: 14px; color: #111827; }
+    .result-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .result-btns .btn { padding: 8px 14px; font-size: 13px; border-radius: 8px; }
+
+    .table-scroll {
+      overflow: auto;
+      max-height: 460px;
+    }
+    table.sheet {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.sheet th,
+    table.sheet td {
+      border: 1px solid #d1d5db;
+      padding: 7px 10px;
+      min-width: 90px;
+      white-space: nowrap;
+    }
+    table.sheet th {
+      background: #eef2f7;
+      color: #374151;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      text-align: center;
+    }
+    table.sheet td:focus {
+      outline: 2px solid #2563eb;
+      outline-offset: -2px;
+      background: #eff6ff;
+    }
   </style>
 </head>
 <body>
@@ -137,31 +175,42 @@
   <main>
     <h1>Image to Excel</h1>
     <p class="subtitle">
-      Convert table screenshots directly into a formatted Excel (.xlsx) sheet with borders, header styling, and column alignment.
+      Convert images into an editable Excel grid—copy directly to Excel/Sheets or download as .xlsx.
     </p>
 
     <div class="card">
       <input type="file" id="imageInput" accept="image/*" hidden />
       <button type="button" class="btn btn-red" id="selectImageBtn">Select Image</button>
-      <p class="hint">Best with clear printed tables, sales reports, or invoices</p>
-
-      <div class="controls-row">
-        <label><input type="checkbox" id="removeGridChk" checked /> Clean Grid Lines</label>
-        <label><input type="checkbox" id="styleExcelChk" checked /> Apply Excel Formatting</label>
-      </div>
+      <p class="hint">Click any cell in the preview table to fix values before copying or downloading</p>
 
       <div class="preview-wrap" id="previewWrap">
         <img id="previewImg" alt="Selected preview" />
         <div class="file-name" id="fileName"></div>
       </div>
 
-      <button type="button" class="btn btn-green" id="convertBtn" disabled>
-        Convert to Excel
-      </button>
+      <div class="actions-row">
+        <button type="button" class="btn btn-dark" id="convertBtn" disabled>Convert</button>
+        <button type="button" class="btn btn-light" id="startOverBtn" style="display:none;">Start Over</button>
+      </div>
 
       <div class="status-box">
         <p id="statusText">Choose an image to start.</p>
         <progress id="ocrProgress" value="0" max="100"></progress>
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <div class="result-bar">
+          <span class="result-title" id="resultFileLabel">Converted Table</span>
+          <div class="result-btns">
+            <button type="button" class="btn btn-light" id="addRowBtn">+ Row</button>
+            <button type="button" class="btn btn-light" id="addColBtn">+ Col</button>
+            <button type="button" class="btn btn-dark" id="copyTableBtn">Copy Table</button>
+            <button type="button" class="btn btn-green" id="downloadXlsxBtn">Download .xlsx</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="sheet" id="sheetTable"></table>
+        </div>
       </div>
     </div>
   </main>
@@ -169,26 +218,88 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script>
-    // Optional: set a serverless Vision/Table OCR URL here for near-100% accuracy
+    // Optional serverless Table/Vision OCR endpoint for higher accuracy
     const OPTIONAL_API_ENDPOINT = "";
 
     const imageInput = document.getElementById("imageInput");
     const selectImageBtn = document.getElementById("selectImageBtn");
     const convertBtn = document.getElementById("convertBtn");
-    const removeGridChk = document.getElementById("removeGridChk");
-    const styleExcelChk = document.getElementById("styleExcelChk");
+    const startOverBtn = document.getElementById("startOverBtn");
     const previewWrap = document.getElementById("previewWrap");
     const previewImg = document.getElementById("previewImg");
     const fileNameEl = document.getElementById("fileName");
     const statusText = document.getElementById("statusText");
     const ocrProgress = document.getElementById("ocrProgress");
+    const resultBox = document.getElementById("resultBox");
+    const resultFileLabel = document.getElementById("resultFileLabel");
+    const sheetTable = document.getElementById("sheetTable");
+    const copyTableBtn = document.getElementById("copyTableBtn");
+    const downloadXlsxBtn = document.getElementById("downloadXlsxBtn");
+    const addRowBtn = document.getElementById("addRowBtn");
+    const addColBtn = document.getElementById("addColBtn");
 
     let selectedFile = null;
     let workerPromise = null;
+    let gridData = [];
 
     function setStatus(msg, type = "") {
       statusText.textContent = msg;
       statusText.className = type;
+    }
+
+    function colLetter(index) {
+      let s = "";
+      let n = index;
+      while (n >= 0) {
+        s = String.fromCharCode((n % 26) + 65) + s;
+        n = Math.floor(n / 26) - 1;
+      }
+      return s;
+    }
+
+    function renderGrid(rows) {
+      const colCount = Math.max(1, ...rows.map((r) => r.length));
+      gridData = rows.map((r) => {
+        const copy = Array(colCount).fill("");
+        for (let i = 0; i < r.length; i++) copy[i] = r[i] ?? "";
+        return copy;
+      });
+
+      sheetTable.innerHTML = "";
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      const corner = document.createElement("th");
+      corner.textContent = "";
+      headRow.appendChild(corner);
+
+      for (let c = 0; c < colCount; c++) {
+        const th = document.createElement("th");
+        th.textContent = colLetter(c);
+        headRow.appendChild(th);
+      }
+      thead.appendChild(headRow);
+      sheetTable.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      gridData.forEach((row, rIdx) => {
+        const tr = document.createElement("tr");
+        const rowNum = document.createElement("th");
+        rowNum.textContent = String(rIdx + 1);
+        tr.appendChild(rowNum);
+
+        row.forEach((val, cIdx) => {
+          const td = document.createElement("td");
+          td.contentEditable = "true";
+          td.textContent = val;
+          td.addEventListener("input", () => {
+            gridData[rIdx][cIdx] = td.textContent.trim();
+          });
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      sheetTable.appendChild(tbody);
+      resultBox.style.display = "block";
     }
 
     async function getWorker() {
@@ -199,9 +310,9 @@
               const pct = Math.round(m.progress * 100);
               ocrProgress.style.display = "block";
               ocrProgress.value = pct;
-              setStatus(`Reading table... ${pct}%`);
+              setStatus(`Converting... ${pct}%`);
             } else if (m.status) {
-              setStatus(`Initializing OCR (${m.status})...`);
+              setStatus(`Preparing OCR (${m.status})...`);
             }
           }
         });
@@ -209,7 +320,7 @@
       return workerPromise;
     }
 
-    async function preprocessTableCanvas(file, stripGrid = true) {
+    async function preprocessTableCanvas(file) {
       const bitmap = await createImageBitmap(file);
       const targetW = Math.min(2400, Math.max(1400, bitmap.width * 2));
       const scale = targetW / bitmap.width;
@@ -225,47 +336,38 @@
 
       const imgData = ctx.getImageData(0, 0, w, h);
       const d = imgData.data;
-
-      // Convert to grayscale + adaptive-style contrast boost
       const lum = new Uint8ClampedArray(w * h);
-      for (let i = 0, p = 0; i < d.length; i += 4, p++) {
-        const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        lum[p] = g;
-      }
-
-      if (stripGrid) {
-        // Detect long thin dark horizontal & vertical grid lines and whiten them
-        const rowDark = new Uint16Array(h);
-        const colDark = new Uint16Array(w);
-        for (let y = 0; y < h; y++) {
-          let c = 0;
-          const rowOff = y * w;
-          for (let x = 0; x < w; x++) if (lum[rowOff + x] < 95) c++;
-          rowDark[y] = c;
-        }
-        for (let x = 0; x < w; x++) {
-          let c = 0;
-          for (let y = 0; y < h; y++) if (lum[y * w + x] < 95) c++;
-          colDark[x] = c;
-        }
-
-        const hLines = new Set();
-        const vLines = new Set();
-        for (let y = 0; y < h; y++) if (rowDark[y] > w * 0.65) hLines.add(y);
-        for (let x = 0; x < w; x++) if (colDark[x] > h * 0.65) vLines.add(x);
-
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            const p = y * w + x;
-            const onH = hLines.has(y) || hLines.has(y - 1) || hLines.has(y + 1);
-            const onV = vLines.has(x) || vLines.has(x - 1) || vLines.has(x + 1);
-            if (onH || onV) lum[p] = 255;
-          }
-        }
-      }
 
       for (let i = 0, p = 0; i < d.length; i += 4, p++) {
-        const val = lum[p] < 165 ? 0 : 255;
+        lum[p] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      }
+
+      const rowDark = new Uint16Array(h);
+      const colDark = new Uint16Array(w);
+      for (let y = 0; y < h; y++) {
+        let c = 0;
+        const off = y * w;
+        for (let x = 0; x < w; x++) if (lum[off + x] < 95) c++;
+        rowDark[y] = c;
+      }
+      for (let x = 0; x < w; x++) {
+        let c = 0;
+        for (let y = 0; y < h; y++) if (lum[y * w + x] < 95) c++;
+        colDark[x] = c;
+      }
+
+      const hLines = new Set();
+      const vLines = new Set();
+      for (let y = 0; y < h; y++) if (rowDark[y] > w * 0.65) hLines.add(y);
+      for (let x = 0; x < w; x++) if (colDark[x] > h * 0.65) vLines.add(x);
+
+      for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+        const x = p % w;
+        const y = (p - x) / w;
+        const onGrid =
+          hLines.has(y) || hLines.has(y - 1) || hLines.has(y + 1) ||
+          vLines.has(x) || vLines.has(x - 1) || vLines.has(x + 1);
+        const val = onGrid || lum[p] >= 165 ? 255 : 0;
         d[i] = d[i + 1] = d[i + 2] = val;
         d[i + 3] = 255;
       }
@@ -276,28 +378,20 @@
     function cleanCell(text) {
       return text
         .replace(/^[|[\]{}]+|[|[\]{}]+$/g, "")
+        .replace(/(\d)[\]]+$/g, "$1")
         .replace(/\s*[|]\s*/g, " ")
         .replace(/\s{2,}/g, " ")
         .trim();
     }
 
-    function normalizeToken(text) {
-      let t = cleanCell(text);
-      // Fix common OCR bracket-trailing digits like "1662]" or "8]"
-      t = t.replace(/(\d)[\]]+$/g, "$1");
-      // Fix "2041/1021" accidental slash-joined pairs only if inside numeric column
-      return t;
-    }
-
     function wordsToTableRows(data) {
       const words = (data.words || [])
         .map((w) => ({
-          text: normalizeToken(w.text || ""),
+          text: cleanCell(w.text || ""),
           x0: w.bbox?.x0 ?? 0,
           x1: w.bbox?.x1 ?? 0,
           y0: w.bbox?.y0 ?? 0,
-          y1: w.bbox?.y1 ?? 0,
-          conf: w.confidence ?? 0
+          y1: w.bbox?.y1 ?? 0
         }))
         .filter((w) => w.text && !/^[|[\]\\/_.,-]+$/.test(w.text));
 
@@ -309,7 +403,6 @@
           .map((l) => [l]);
       }
 
-      // Group into rows by vertical center
       words.sort((a, b) => (a.y0 + a.y1) / 2 - (b.y0 + b.y1) / 2 || a.x0 - b.x0);
       const rows = [];
       for (const w of words) {
@@ -325,7 +418,6 @@
         }
       }
 
-      // Build column clusters using X centers
       const clusters = [];
       for (const r of rows) {
         for (const w of r.words) {
@@ -364,7 +456,6 @@
         return cells.map((c) => cleanCell(c));
       });
 
-      // Drop completely empty columns
       const keepCol = cols.map((_, idx) => matrix.some((row) => row[idx] !== ""));
       return matrix
         .map((row) => row.filter((_, idx) => keepCol[idx]))
@@ -383,80 +474,6 @@
       return score;
     }
 
-    async function downloadStyledExcel(rows, filename, applyStyle) {
-      const wb = new ExcelJS.Workbook();
-      const ws = wb.addWorksheet("Sheet1");
-
-      rows.forEach((row, rIdx) => {
-        const excelRow = ws.addRow(
-          row.map((val) => {
-            if (/^\d+(\.\d+)?%$/.test(val)) return Number(val.replace("%", "")) / 100;
-            if (/^\d{1,3}(,\d{3})*(\.\d+)?$/.test(val)) return Number(val.replace(/,/g, ""));
-            return val;
-          })
-        );
-
-        const isTitle = rIdx === 0 && row.filter(Boolean).length <= 2;
-        const isHeader = rIdx === 0 || (rIdx === 1 && isTitle);
-        const isTotal = String(row[0] || "").toLowerCase().includes("total");
-
-        excelRow.eachCell((cell, cIdx) => {
-          const raw = row[cIdx - 1] || "";
-          if (/^\d+(\.\d+)?%$/.test(raw)) {
-            cell.numFmt = "0.00%";
-          } else if (/^\d+$/.test(raw)) {
-            cell.numFmt = "#,##0";
-          }
-
-          if (applyStyle) {
-            cell.border = {
-              top: { style: "thin", color: { argb: "FFCBD5E1" } },
-              left: { style: "thin", color: { argb: "FFCBD5E1" } },
-              bottom: { style: "thin", color: { argb: "FFCBD5E1" } },
-              right: { style: "thin", color: { argb: "FFCBD5E1" } }
-            };
-            cell.alignment = {
-              vertical: "middle",
-              horizontal: typeof cell.value === "number" ? "right" : "left",
-              wrapText: true
-            };
-            if (isTitle) {
-              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFED7AA" } };
-              cell.font = { bold: true, size: 12 };
-            } else if (isHeader) {
-              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF86EFAC" } };
-              cell.font = { bold: true };
-            } else if (isTotal) {
-              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF08A" } };
-              cell.font = { bold: true };
-            }
-          }
-        });
-      });
-
-      ws.columns.forEach((col) => {
-        let maxLen = 12;
-        col.eachCell({ includeEmpty: false }, (cell) => {
-          const len = String(cell.value ?? "").length;
-          if (len > maxLen) maxLen = Math.min(len + 3, 38);
-        });
-        col.width = maxLen;
-      });
-
-      const buffer = await wb.xlsx.writeBuffer();
-      const blob = new Blob([buffer], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-    }
-
     selectImageBtn.addEventListener("click", () => imageInput.click());
 
     imageInput.addEventListener("change", () => {
@@ -468,12 +485,26 @@
       previewImg.src = url;
       previewImg.onload = () => URL.revokeObjectURL(url);
       fileNameEl.textContent = file.name;
+      resultFileLabel.textContent = file.name;
       previewWrap.style.display = "block";
 
       convertBtn.disabled = false;
+      startOverBtn.style.display = "inline-block";
       ocrProgress.style.display = "none";
       ocrProgress.value = 0;
-      setStatus("Ready. Click Convert to Excel.");
+      setStatus("Ready. Click Convert.");
+    });
+
+    startOverBtn.addEventListener("click", () => {
+      selectedFile = null;
+      imageInput.value = "";
+      gridData = [];
+      previewWrap.style.display = "none";
+      resultBox.style.display = "none";
+      startOverBtn.style.display = "none";
+      convertBtn.disabled = true;
+      ocrProgress.style.display = "none";
+      setStatus("Choose an image to start.");
     });
 
     convertBtn.addEventListener("click", async () => {
@@ -482,8 +513,8 @@
       selectImageBtn.disabled = true;
       convertBtn.disabled = true;
       ocrProgress.style.display = "block";
-      ocrProgress.value = 8;
-      setStatus("Cleaning grid lines & preparing table...");
+      ocrProgress.value = 10;
+      setStatus("Converting image to editable table...");
 
       try {
         let bestRows = [];
@@ -495,7 +526,7 @@
           const json = await res.json();
           bestRows = Array.isArray(json.rows) ? json.rows : [];
         } else {
-          const canvas = await preprocessTableCanvas(selectedFile, removeGridChk.checked);
+          const canvas = await preprocessTableCanvas(selectedFile);
           const worker = await getWorker();
 
           await worker.setParameters({
@@ -515,20 +546,92 @@
           bestRows = scoreRows(rowsA) >= scoreRows(rowsB) ? rowsA : rowsB;
         }
 
-        if (!bestRows.length) bestRows = [["No table data detected"]];
-
-        const baseName = selectedFile.name.replace(/\.[^.]+$/, "") || "converted";
-        await downloadStyledExcel(bestRows, `${baseName}.xlsx`, styleExcelChk.checked);
-
+        renderGrid(bestRows.length ? bestRows : [["No table data detected"]]);
         ocrProgress.value = 100;
-        setStatus("Styled Excel (.xlsx) downloaded!", "success");
+        setStatus("Converted! You can copy or download .xlsx.", "success");
       } catch (err) {
         console.error(err);
-        setStatus("Conversion failed. Try a clearer or cropped table image.", "error");
+        setStatus("Conversion failed. Try a clearer image.", "error");
       } finally {
         selectImageBtn.disabled = false;
         convertBtn.disabled = false;
       }
+    });
+
+    addRowBtn.addEventListener("click", () => {
+      const cols = gridData[0]?.length || 1;
+      gridData.push(Array(cols).fill(""));
+      renderGrid(gridData);
+    });
+
+    addColBtn.addEventListener("click", () => {
+      gridData = gridData.map((r) => [...r, ""]);
+      renderGrid(gridData);
+    });
+
+    copyTableBtn.addEventListener("click", async () => {
+      if (!gridData.length) return;
+      const tsv = gridData.map((r) => r.join("\t")).join("\n");
+      try {
+        await navigator.clipboard.writeText(tsv);
+        setStatus("Table copied! Paste directly into Excel or Google Sheets.", "success");
+      } catch {
+        setStatus("Copy blocked by browser. Select cells manually.", "error");
+      }
+    });
+
+    downloadXlsxBtn.addEventListener("click", async () => {
+      if (!gridData.length) return;
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet("Sheet1");
+
+      gridData.forEach((row, rIdx) => {
+        const excelRow = ws.addRow(
+          row.map((val) => {
+            const v = String(val ?? "").trim();
+            if (/^\d+(\.\d+)?%$/.test(v)) return Number(v.replace("%", "")) / 100;
+            if (/^\d{1,3}(,\d{3})*(\.\d+)?$/.test(v)) return Number(v.replace(/,/g, ""));
+            return v;
+          })
+        );
+        excelRow.eachCell((cell, cIdx) => {
+          const raw = String(row[cIdx - 1] ?? "").trim();
+          if (/^\d+(\.\d+)?%$/.test(raw)) cell.numFmt = "0.00%";
+          else if (/^\d+$/.test(raw)) cell.numFmt = "#,##0";
+
+          cell.border = {
+            top: { style: "thin", color: { argb: "FFCBD5E1" } },
+            left: { style: "thin", color: { argb: "FFCBD5E1" } },
+            bottom: { style: "thin", color: { argb: "FFCBD5E1" } },
+            right: { style: "thin", color: { argb: "FFCBD5E1" } }
+          };
+          if (rIdx === 0) cell.font = { bold: true };
+        });
+      });
+
+      ws.columns.forEach((col) => {
+        let maxLen = 12;
+        col.eachCell({ includeEmpty: false }, (cell) => {
+          const len = String(cell.value ?? "").length;
+          if (len > maxLen) maxLen = Math.min(len + 3, 38);
+        });
+        col.width = maxLen;
+      });
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const baseName = selectedFile?.name?.replace(/\.[^.]+$/, "") || "converted";
+      a.download = `${baseName}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setStatus("Excel (.xlsx) downloaded!", "success");
     });
   </script>
 </body>
