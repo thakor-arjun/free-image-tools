@@ -1,252 +1,249 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JPG to PDF Free - THAKOR ARJUN</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f4f5f7;
-      color: #1f2937;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    .nav {
-      background: #ffffff;
-      border-bottom: 1px solid #e5e7eb;
-      padding: 0 24px;
-      height: 62px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      position: sticky;
-      top: 0;
-    }
-    .brand {
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 18px;
-      color: #111827;
-      letter-spacing: 0.4px;
-    }
-    .brand span { color: #e5322d; }
-    .links {
-      display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .links a {
-      text-decoration: none;
-      color: #374151;
-    }
-    .links a:hover, .links a.active { color: #e5322d; }
-    .hero {
-      flex: 1;
-      max-width: 780px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 56px 20px 40px;
-      text-align: center;
-    }
-    h1 {
-      margin: 0 0 10px;
-      font-size: 40px;
-      font-weight: 800;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: #f3f4f6;
       color: #111827;
     }
-    .sub {
-      margin: 0 auto 34px;
-      max-width: 560px;
-      font-size: 18px;
-      color: #4b5563;
-      line-height: 1.5;
+    .wrap {
+      max-width: 820px;
+      margin: 32px auto;
+      padding: 0 16px;
     }
-    .cta-wrap {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-    .cta-btn {
-      background: #e5322d;
-      color: #ffffff;
-      font-size: 22px;
-      font-weight: 700;
-      padding: 20px 44px;
-      border-radius: 12px;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(229, 50, 45, 0.25);
-      border: 0;
-    }
-    .cta-btn:hover { background: #c92622; }
-    .hint { font-size: 13px; color: #6b7280; }
-    .panel {
-      margin: 28px auto 0;
+    .card {
       background: #ffffff;
-      border: 1px solid #e5e7eb;
       border-radius: 14px;
-      padding: 20px;
-      text-align: left;
-      display: none;
+      padding: 24px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
     }
-    .file-list {
-      margin: 0 0 16px;
-      padding-left: 18px;
-      font-size: 14px;
-      color: #374151;
-    }
-    .controls {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-    }
-    select {
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #d1d5db;
-      font-size: 14px;
-      background: #fff;
-    }
-    .convert-btn {
-      background: #111827;
-      color: #fff;
-      border: 0;
-      padding: 12px 22px;
-      border-radius: 10px;
-      font-weight: 700;
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p.sub { margin: 0 0 20px; color: #4b5563; font-size: 14px; }
+    .dropzone {
+      border: 2px dashed #9ca3af;
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+      background: #f9fafb;
       cursor: pointer;
     }
-    .status { margin-top: 12px; font-size: 14px; color: #059669; font-weight: 600; }
-    footer {
-      text-align: center;
-      padding: 18px;
-      font-size: 13px;
-      color: #6b7280;
-      background: #ffffff;
-      border-top: 1px solid #e5e7eb;
+    .dropzone input { display: none; }
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
     }
+    .thumb {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 6px;
+      background: #fff;
+      text-align: center;
+      font-size: 11px;
+    }
+    .thumb img {
+      width: 100%;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary { background: #111827; color: #fff; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-light { background: #e5e7eb; color: #111827; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status { margin-top: 14px; font-size: 13px; color: #374151; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </head>
 <body>
-  <nav class="nav">
-    <a class="brand" href="./">THAKOR <span>ARJUN</span></a>
-    <div class="links">
-      <a href="./jpg-to-pdf.html" class="active">JPG TO PDF</a>
-      <a href="./pdf-to-jpg.html">PDF TO JPG</a>
-      <a href="./#pdf-suite">MERGE PDF</a>
-      <a href="./">ALL TOOLS</a>
-    </div>
-  </nav>
+  <div class="wrap">
+    <div class="card">
+      <h1>JPG to PDF Converter</h1>
+      <p class="sub">Combine one or more JPG/JPEG images into a single PDF document.</p>
 
-  <main class="hero">
-    <h1>JPG to PDF</h1>
-    <p class="sub">Convert JPG images to PDF in seconds. 100% browser-based — your files never leave your device.</p>
+      <label class="dropzone" for="jpgInput">
+        <strong>Click to select JPG images</strong><br />
+        <span style="font-size:12px;color:#6b7280;">Multiple files supported</span>
+        <input id="jpgInput" type="file" accept="image/jpeg,image/jpg" multiple />
+      </label>
 
-    <div class="cta-wrap">
-      <label for="imgFiles" class="cta-btn">Select JPG images</label>
-      <input id="imgFiles" type="file" accept="image/*" multiple hidden />
-      <div class="hint">or choose multiple images from your device</div>
-    </div>
+      <div id="thumbs" class="thumbs"></div>
 
-    <div id="panel" class="panel">
-      <ul id="fileList" class="file-list"></ul>
-      <div class="controls">
-        <select id="pageSize">
-          <option value="fit">Fit to Image</option>
-          <option value="a4">A4 Portrait</option>
-        </select>
-        <button id="makePdf" class="convert-btn" type="button">Convert to PDF</button>
+      <div class="actions">
+        <button id="convertBtn" class="btn-primary" type="button" disabled>Prepare PDF</button>
+        <button id="downloadPdfBtn" class="btn-success" type="button" disabled>Download PDF</button>
+        <button id="clearBtn" class="btn-light" type="button">Reset</button>
       </div>
-      <div id="status" class="status"></div>
+
+      <div id="status" class="status">Select JPG images to begin.</div>
     </div>
-  </main>
+  </div>
 
-  <footer>THAKOR ARJUN • Free Browser-Based PDF &amp; Image Tools</footer>
+  <!-- Ad-Gate Modal -->
+  <div id="adGateModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.65);align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:420px;background:#ffffff;border-radius:14px;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+      <h3 style="margin:0 0 6px;font-size:18px;color:#111827;">Preparing your PDF</h3>
+      <div id="adGateCountdown" style="font-size:14px;font-weight:700;color:#dc2626;margin-bottom:12px;">5s</div>
+      <div id="adSlotContainer" style="min-height:84px;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;margin-bottom:14px;display:flex;align-items:center;justify-content:center;background:#f8fafc;"></div>
+      <button id="adGateDownloadBtn" type="button" disabled style="width:100%;padding:12px 16px;border:0;border-radius:10px;background:#10b981;color:#ffffff;font-weight:700;font-size:15px;cursor:pointer;">
+        Please wait (5s)
+      </button>
+    </div>
+  </div>
 
-  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="ad-gate.js"></script>
   <script>
-    const input = document.getElementById("imgFiles");
-    const panel = document.getElementById("panel");
-    const fileList = document.getElementById("fileList");
-    const pageSize = document.getElementById("pageSize");
-    const makePdf = document.getElementById("makePdf");
-    const statusEl = document.getElementById("status");
-    let selectedFiles = [];
+    (() => {
+      const jpgInput = document.getElementById("jpgInput");
+      const thumbs = document.getElementById("thumbs");
+      const convertBtn = document.getElementById("convertBtn");
+      const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusEl = document.getElementById("status");
 
-    input.addEventListener("change", () => {
-      selectedFiles = Array.from(input.files || []);
-      if (!selectedFiles.length) return;
-      panel.style.display = "block";
-      statusEl.textContent = "";
-      fileList.innerHTML = selectedFiles
-        .map(f => `<li>${f.name} (${(f.size / 1024).toFixed(1)} KB)</li>`)
-        .join("");
-    });
+      let selectedFiles = [];
+      let generatedPdfBlob = null;
 
-    async function toJpgBytes(file) {
-      const bitmap = await createImageBitmap(file);
-      const canvas = document.createElement("canvas");
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
-      canvas.getContext("2d").drawImage(bitmap, 0, 0);
-      const blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.92));
-      return { bytes: new Uint8Array(await blob.arrayBuffer()), w: bitmap.width, h: bitmap.height };
-    }
+      function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
 
-    makePdf.addEventListener("click", async () => {
-      if (!selectedFiles.length) return;
-      makePdf.disabled = true;
-      statusEl.textContent = "Creating PDF...";
-      try {
-        const { PDFDocument } = PDFLib;
-        const pdfDoc = await PDFDocument.create();
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = src;
+        });
+      }
 
-        for (const file of selectedFiles) {
-          const { bytes, w, h } = await toJpgBytes(file);
-          const img = await pdfDoc.embedJpg(bytes);
+      jpgInput.addEventListener("change", () => {
+        selectedFiles = Array.from(jpgInput.files || []);
+        generatedPdfBlob = null;
+        downloadPdfBtn.disabled = true;
+        thumbs.innerHTML = "";
 
-          if (pageSize.value === "a4") {
-            const page = pdfDoc.addPage([595.28, 841.89]);
-            const pad = 24;
-            const scale = Math.min((595.28 - pad * 2) / w, (841.89 - pad * 2) / h);
-            const dw = w * scale;
-            const dh = h * scale;
-            page.drawImage(img, {
-              x: (595.28 - dw) / 2,
-              y: (841.89 - dh) / 2,
-              width: dw,
-              height: dh
-            });
-          } else {
-            const page = pdfDoc.addPage([w, h]);
-            page.drawImage(img, { x: 0, y: 0, width: w, height: h });
-          }
+        if (!selectedFiles.length) {
+          convertBtn.disabled = true;
+          statusEl.textContent = "Select JPG images to begin.";
+          return;
         }
 
-        const out = await pdfDoc.save();
-        const blob = new Blob([out], { type: "application/pdf" });
-        const url = URL.createObjectURL(blob);
+        selectedFiles.forEach((file) => {
+          const url = URL.createObjectURL(file);
+          const box = document.createElement("div");
+          box.className = "thumb";
+          box.innerHTML = `<img src="${url}" alt="" /><div>${file.name}</div>`;
+          thumbs.appendChild(box);
+        });
+
+        convertBtn.disabled = false;
+        statusEl.textContent = `${selectedFiles.length} image(s) ready.`;
+      });
+
+      convertBtn.addEventListener("click", async () => {
+        if (!selectedFiles.length || !window.jspdf?.jsPDF) return;
+        convertBtn.disabled = true;
+        statusEl.textContent = "Building PDF...";
+
+        try {
+          const { jsPDF } = window.jspdf;
+          let doc = null;
+
+          for (let i = 0; i < selectedFiles.length; i++) {
+            const dataUrl = await readFileAsDataUrl(selectedFiles[i]);
+            const img = await loadImage(dataUrl);
+            const orientation = img.width > img.height ? "l" : "p";
+            const pageW = 210;
+            const pageH = 297;
+
+            if (!doc) {
+              doc = new jsPDF({ orientation, unit: "mm", format: "a4" });
+            } else {
+              doc.addPage("a4", orientation);
+            }
+
+            const pdfW = doc.internal.pageSize.getWidth();
+            const pdfH = doc.internal.pageSize.getHeight();
+            const ratio = Math.min(pdfW / img.width, pdfH / img.height);
+            const drawW = img.width * ratio;
+            const drawH = img.height * ratio;
+            const x = (pdfW - drawW) / 2;
+            const y = (pdfH - drawH) / 2;
+
+            doc.addImage(dataUrl, "JPEG", x, y, drawW, drawH);
+          }
+
+          generatedPdfBlob = doc.output("blob");
+          downloadPdfBtn.disabled = false;
+          statusEl.textContent = "PDF ready. Click Download PDF.";
+        } catch (err) {
+          console.error(err);
+          statusEl.textContent = "Could not build PDF. Try another JPG.";
+        } finally {
+          convertBtn.disabled = false;
+        }
+      });
+
+      function triggerPdfDownload() {
+        if (!generatedPdfBlob) return;
+        const url = URL.createObjectURL(generatedPdfBlob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "thakor-arjun-images.pdf";
+        a.download = "converted-images.pdf";
+        document.body.appendChild(a);
         a.click();
-        URL.revokeObjectURL(url);
-        statusEl.textContent = "PDF downloaded!";
-      } catch (err) {
-        statusEl.textContent = "Error: " + err.message;
-      } finally {
-        makePdf.disabled = false;
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
-    });
+
+      downloadPdfBtn.addEventListener("click", () => {
+        if (!generatedPdfBlob) return;
+        if (typeof window.openDownloadWithAdGate === "function") {
+          window.openDownloadWithAdGate(triggerPdfDownload, 5);
+        } else {
+          triggerPdfDownload();
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        selectedFiles = [];
+        generatedPdfBlob = null;
+        jpgInput.value = "";
+        thumbs.innerHTML = "";
+        convertBtn.disabled = true;
+        downloadPdfBtn.disabled = true;
+        statusEl.textContent = "Select JPG images to begin.";
+      });
+    })();
   </script>
 </body>
 </html>
