@@ -244,7 +244,6 @@
 
   <footer>THAKOR ARJUN • Free Browser-Based PDF &amp; Image Tools</footer>
 
-  <script src="ad-gate.js"></script>
   <script>
     const fileInput = document.getElementById("fileInput");
     const selectBtn = document.getElementById("selectBtn");
@@ -276,6 +275,13 @@
       return s;
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
     function renderGrid(rows) {
       const safeRows = rows.length ? rows : [[""]];
       const maxCols = Math.max(...safeRows.map((r) => r.length), 1);
@@ -291,7 +297,7 @@
       tbody.innerHTML = safeRows
         .map((row, rIdx) => {
           const cells = Array.from({ length: maxCols }, (_, cIdx) => {
-            const val = (row[cIdx] || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            const val = escapeHtml(row[cIdx] || "");
             return `<td contenteditable="true">${val}</td>`;
           }).join("");
           return `<tr><th>${rIdx + 1}</th>${cells}</tr>`;
@@ -311,14 +317,14 @@
     function parseOcrToRows(text) {
       const lines = text
         .split(/\r?\n/)
-        .map((l) => l.trim())
+        .map((l) => l.replace(/[|]+/g, "  ").trim())
         .filter(Boolean);
 
       if (!lines.length) return [["No text detected"]];
 
       return lines.map((line) => {
-        if (line.includes("\t")) return line.split(/\t+/).map((s) => s.trim());
-        if (/\s{2,}/.test(line)) return line.split(/\s{2,}/).map((s) => s.trim());
+        if (line.includes("\t")) return line.split(/\t+/).map((s) => s.trim()).filter(Boolean);
+        if (/\s{2,}/.test(line)) return line.split(/\s{2,}/).map((s) => s.trim()).filter(Boolean);
         return line.split(/\s+/);
       });
     }
@@ -331,12 +337,17 @@
         ? currentFile.name.replace(/\.[^.]+$/, "")
         : "image-to-excel";
 
-      if (typeof XLSX !== "undefined" && XLSX.utils && XLSX.writeFile) {
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet(rows);
-        XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
-        XLSX.writeFile(wb, `${baseName}.xlsx`);
-        return;
+      try {
+        if (typeof XLSX !== "undefined" && XLSX.utils && XLSX.writeFile) {
+          const wb = XLSX.utils.book_new();
+          const ws = XLSX.utils.aoa_to_sheet(rows);
+          XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+          XLSX.writeFile(wb, `${baseName}.xlsx`);
+          statusText.textContent = `Downloaded ${baseName}.xlsx`;
+          return;
+        }
+      } catch (err) {
+        console.error("XLSX export failed, using CSV fallback:", err);
       }
 
       const csv = rows
@@ -351,6 +362,7 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+      statusText.textContent = `Downloaded ${baseName}.csv`;
     }
 
     selectBtn.addEventListener("click", () => fileInput.click());
@@ -431,15 +443,7 @@
 
     downloadXlsxBtn.addEventListener("click", (e) => {
       e.preventDefault();
-      const filename = currentFile
-        ? `${currentFile.name.replace(/\.[^.]+$/, "")}.xlsx`
-        : "image-to-excel.xlsx";
-
-      if (typeof window.openDownloadWithAdGate === "function") {
-        window.openDownloadWithAdGate(exportPreviewTableToXlsx, filename);
-      } else {
-        exportPreviewTableToXlsx();
-      }
+      exportPreviewTableToXlsx();
     });
   </script>
 </body>
