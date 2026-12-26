@@ -3,36 +3,282 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Excel to Image</title>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <title>Excel to Image Free - THAKOR ARJUN</title>
   <style>
-    body{font-family:system-ui,sans-serif;max-width:900px;margin:40px auto;padding:0 16px;background:#f8fafc}
-    .card{background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
-    button{padding:10px 18px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;margin-top:12px}
-    canvas{display:block;margin-top:16px;max-width:100%;border:1px solid #cbd5e1}
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p.sub { margin: 0 0 20px; color: #4b5563; font-size: 14px; }
+    .dropzone {
+      border: 2px dashed #9ca3af;
+      border-radius: 12px;
+      padding: 26px;
+      text-align: center;
+      background: #f9fafb;
+      cursor: pointer;
+      display: block;
+    }
+    .dropzone input { display: none; }
+    .preview-box {
+      margin-top: 18px;
+      overflow: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 12px;
+      max-height: 440px;
+    }
+    table.sheet-table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 12px;
+      background: #ffffff;
+      color: #111827;
+    }
+    table.sheet-table th,
+    table.sheet-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    table.sheet-table th { background: #f1f5f9; font-weight: 700; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    button, select {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    select {
+      background: #f3f4f6;
+      color: #111827;
+      border: 1px solid #d1d5db;
+    }
+    .btn-primary { background: #111827; color: #fff; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-light { background: #e5e7eb; color: #111827; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status { margin-top: 14px; font-size: 13px; color: #374151; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
-  <div class="card">
-    <h2>Excel to Image</h2>
-    <input type="file" id="xlInput" accept=".xlsx,.xls,.csv" />
-    <button id="dl">Download PNG</button>
-    <canvas id="c" width="900" height="500"></canvas>
+  <div class="wrap">
+    <div class="card">
+      <h1>Excel to Image Converter</h1>
+      <p class="sub">Turn spreadsheet sheets into shareable PNG images.</p>
+
+      <label class="dropzone" for="excelInput">
+        <strong>Click to select an Excel/CSV file</strong><br />
+        <span style="font-size:12px;color:#6b7280;">.xlsx, .xls, .csv supported</span>
+        <input id="excelInput" type="file" accept=".xlsx,.xls,.csv" />
+      </label>
+
+      <div class="actions">
+        <select id="sheetSelect" disabled>
+          <option value="">Select sheet</option>
+        </select>
+        <button id="renderBtn" class="btn-primary" type="button" disabled>Generate Image</button>
+        <button id="downloadBtn" class="btn-success" type="button" disabled>Download PNG</button>
+        <button id="clearBtn" class="btn-light" type="button">Reset</button>
+      </div>
+
+      <div id="previewBox" class="preview-box">
+        <div id="tableWrap" style="color:#6b7280;font-size:13px;">No spreadsheet loaded yet.</div>
+      </div>
+
+      <div id="status" class="status">Select an Excel file to begin.</div>
+    </div>
   </div>
+
+  <!-- Ad-Gate Modal -->
+  <div id="adGateModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.65);align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:420px;background:#ffffff;border-radius:14px;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+      <h3 style="margin:0 0 6px;font-size:18px;color:#111827;">Preparing your PNG image</h3>
+      <div id="adGateCountdown" style="font-size:14px;font-weight:700;color:#dc2626;margin-bottom:12px;">5s</div>
+      <div id="adSlotContainer" style="min-height:84px;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;margin-bottom:14px;display:flex;align-items:center;justify-content:center;background:#f8fafc;"></div>
+      <button id="adGateDownloadBtn" type="button" disabled style="width:100%;padding:12px 16px;border:0;border-radius:10px;background:#10b981;color:#ffffff;font-weight:700;font-size:15px;cursor:pointer;">
+        Please wait (5s)
+      </button>
+    </div>
+  </div>
+
+  <script src="ad-gate.js"></script>
   <script>
-    const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
-    document.getElementById('xlInput').addEventListener('change', async (e) => {
-      const file = e.target.files[0]; if (!file) return;
-      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
-      canvas.height = Math.max(200, rows.length * 32 + 40);
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#0f172a'; ctx.font = '14px sans-serif';
-      rows.forEach((r, ri) => r.forEach((val, ci) => ctx.fillText(String(val ?? ''), 20 + ci * 160, 36 + ri * 32)));
-    });
-    document.getElementById('dl').addEventListener('click', () => {
-      const a = document.createElement('a'); a.download = 'sheet.png'; a.href = canvas.toDataURL(); a.click();
-    });
+    (() => {
+      const excelInput = document.getElementById("excelInput");
+      const sheetSelect = document.getElementById("sheetSelect");
+      const renderBtn = document.getElementById("renderBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const tableWrap = document.getElementById("tableWrap");
+      const statusEl = document.getElementById("status");
+
+      let workbook = null;
+      let exportedPngBlob = null;
+      let baseFileName = "spreadsheet";
+
+      function renderSheetTable(sheetName) {
+        if (!workbook || !sheetName || !window.XLSX) return;
+        const ws = workbook.Sheets[sheetName];
+        const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+        const maxCols = rows.reduce((m, r) => Math.max(m, r.length), 0);
+        const table = document.createElement("table");
+        table.className = "sheet-table";
+
+        rows.slice(0, 120).forEach((row, idx) => {
+          const tr = document.createElement("tr");
+          for (let c = 0; c < Math.max(maxCols, 1); c++) {
+            const cell = document.createElement(idx === 0 ? "th" : "td");
+            cell.textContent = row[c] ?? "";
+            tr.appendChild(cell);
+          }
+          table.appendChild(tr);
+        });
+
+        tableWrap.innerHTML = "";
+        tableWrap.appendChild(table);
+        exportedPngBlob = null;
+        downloadBtn.disabled = true;
+        renderBtn.disabled = false;
+      }
+
+      excelInput.addEventListener("change", async () => {
+        const file = excelInput.files && excelInput.files[0];
+        if (!file || !window.XLSX) return;
+
+        baseFileName = file.name.replace(/\.[^.]+$/, "") || "spreadsheet";
+        statusEl.textContent = "Reading spreadsheet...";
+
+        try {
+          const buffer = await file.arrayBuffer();
+          workbook = window.XLSX.read(buffer, { type: "array" });
+
+          sheetSelect.innerHTML = "";
+          workbook.SheetNames.forEach((name) => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            sheetSelect.appendChild(opt);
+          });
+
+          sheetSelect.disabled = false;
+          renderSheetTable(workbook.SheetNames[0]);
+          statusEl.textContent = `Loaded ${workbook.SheetNames.length} sheet(s). Click Generate Image.`;
+        } catch (err) {
+          console.error(err);
+          statusEl.textContent = "Could not read spreadsheet.";
+        }
+      });
+
+      sheetSelect.addEventListener("change", () => {
+        renderSheetTable(sheetSelect.value);
+      });
+
+      renderBtn.addEventListener("click", () => {
+        const table = tableWrap.querySelector("table");
+        if (!table) return;
+
+        const rect = table.getBoundingClientRect();
+        const width = Math.max(Math.ceil(table.scrollWidth) + 24, 300);
+        const height = Math.max(Math.ceil(table.scrollHeight) + 24, 160);
+
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+            <foreignObject width="100%" height="100%">
+              <div xmlns="http://www.w3.org/1999/xhtml" style="padding:12px;background:#ffffff;font-family:system-ui,Arial,sans-serif;">
+                ${new XMLSerializer().serializeToString(table)}
+              </div>
+            </foreignObject>
+          </svg>`;
+
+        const img = new Image();
+        const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(svgBlob);
+
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0);
+          URL.revokeObjectURL(url);
+
+          canvas.toBlob((blob) => {
+            exportedPngBlob = blob;
+            downloadBtn.disabled = !blob;
+            statusEl.textContent = blob ? "PNG ready. Click Download PNG." : "Image export failed.";
+          }, "image/png");
+        };
+
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          statusEl.textContent = "Browser blocked SVG table snapshot. Try a smaller sheet.";
+        };
+
+        img.src = url;
+      });
+
+      function triggerPngDownload() {
+        if (!exportedPngBlob) return;
+        const url = URL.createObjectURL(exportedPngBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${baseFileName}-${sheetSelect.value || "sheet"}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      downloadBtn.addEventListener("click", () => {
+        if (!exportedPngBlob) return;
+        if (typeof window.openDownloadWithAdGate === "function") {
+          window.openDownloadWithAdGate(triggerPngDownload, 5);
+        } else {
+          triggerPngDownload();
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        workbook = null;
+        exportedPngBlob = null;
+        excelInput.value = "";
+        sheetSelect.innerHTML = '<option value="">Select sheet</option>';
+        sheetSelect.disabled = true;
+        renderBtn.disabled = true;
+        downloadBtn.disabled = true;
+        tableWrap.innerHTML = '<div style="color:#6b7280;font-size:13px;">No spreadsheet loaded yet.</div>';
+        statusEl.textContent = "Select an Excel file to begin.";
+      });
+    })();
   </script>
 </body>
 </html>
