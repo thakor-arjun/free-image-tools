@@ -1,69 +1,254 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PDF to JPG Free - THAKOR ARJUN</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 32px auto; padding: 0 16px; background: #0b1220; color: #e2e8f0; }
-    .box { background: #131c31; border: 1px solid #24324d; border-radius: 14px; padding: 24px; text-align: center; }
-    button { background: #dc2626; color: #fff; border: 0; padding: 12px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 12px; }
-    .pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 20px; }
-    .page-card { background: #0b1220; padding: 10px; border-radius: 10px; border: 1px solid #334155; }
-    .page-card img { width: 100%; border-radius: 6px; }
-    a { display: inline-block; margin-top: 8px; color: #60a5fa; text-decoration: none; font-size: 14px; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p.sub { margin: 0 0 20px; color: #4b5563; font-size: 14px; }
+    .dropzone {
+      border: 2px dashed #9ca3af;
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+      background: #f9fafb;
+      cursor: pointer;
+      display: block;
+    }
+    .dropzone input { display: none; }
+    .pages {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .page-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 8px;
+      background: #fff;
+      text-align: center;
+      font-size: 12px;
+    }
+    .page-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: contain;
+      background: #f9fafb;
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary { background: #111827; color: #fff; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-light { background: #e5e7eb; color: #111827; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status { margin-top: 14px; font-size: 13px; color: #374151; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 </head>
 <body>
-  <a href="./">← All Tools</a>
-  <div class="box">
-    <h1>PDF to JPG</h1>
-    <p style="color:#94a3b8;">Convert PDF pages into JPG images directly in your browser.</p>
-    <input type="file" id="pdfInput" accept="application/pdf" />
-    <div><button id="convertBtn" type="button" disabled>Convert PDF to JPG</button></div>
-    <p id="status" style="color:#93c5fd;"></p>
+  <div class="wrap">
+    <div class="card">
+      <h1>PDF to JPG Converter</h1>
+      <p class="sub">Convert every page of a PDF into high-resolution JPG images.</p>
+
+      <label class="dropzone" for="pdfInput">
+        <strong>Click to select a PDF file</strong><br />
+        <span style="font-size:12px;color:#6b7280;">Exports single JPG or ZIP for multi-page PDFs</span>
+        <input id="pdfInput" type="file" accept="application/pdf" />
+      </label>
+
+      <div id="pages" class="pages"></div>
+
+      <div class="actions">
+        <button id="convertBtn" class="btn-primary" type="button" disabled>Render JPGs</button>
+        <button id="downloadBtn" class="btn-success" type="button" disabled>Download JPG / ZIP</button>
+        <button id="clearBtn" class="btn-light" type="button">Reset</button>
+      </div>
+
+      <div id="status" class="status">Select a PDF file to begin.</div>
+    </div>
   </div>
-  <div id="pages" class="pages"></div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Ad-Gate Modal -->
+  <div id="adGateModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.65);align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:420px;background:#ffffff;border-radius:14px;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+      <h3 style="margin:0 0 6px;font-size:18px;color:#111827;">Preparing your JPG export</h3>
+      <div id="adGateCountdown" style="font-size:14px;font-weight:700;color:#dc2626;margin-bottom:12px;">5s</div>
+      <div id="adSlotContainer" style="min-height:84px;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;margin-bottom:14px;display:flex;align-items:center;justify-content:center;background:#f8fafc;"></div>
+      <button id="adGateDownloadBtn" type="button" disabled style="width:100%;padding:12px 16px;border:0;border-radius:10px;background:#10b981;color:#ffffff;font-weight:700;font-size:15px;cursor:pointer;">
+        Please wait (5s)
+      </button>
+    </div>
+  </div>
+
+  <script src="ad-gate.js"></script>
   <script>
-    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    const pdfInput = document.getElementById("pdfInput");
-    const convertBtn = document.getElementById("convertBtn");
-    const pagesEl = document.getElementById("pages");
-    const statusEl = document.getElementById("status");
-
-    pdfInput.addEventListener("change", () => {
-      convertBtn.disabled = !pdfInput.files[0];
-    });
-
-    convertBtn.addEventListener("click", async () => {
-      const file = pdfInput.files[0];
-      if (!file) return;
-      convertBtn.disabled = true;
-      pagesEl.innerHTML = "";
-      statusEl.textContent = "Rendering pages...";
-
-      const bytes = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
-
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const viewport = page.getViewport({ scale: 1.6 });
-        const canvas = document.createElement("canvas");
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-
-        const url = canvas.toDataURL("image/jpeg", 0.92);
-        const card = document.createElement("div");
-        card.className = "page-card";
-        card.innerHTML = `<img src="${url}" alt="Page ${i}" /><a href="${url}" download="page-${i}.jpg">Download JPG ${i}</a>`;
-        pagesEl.appendChild(card);
+    (() => {
+      const pdfjsLib = window["pdfjs-dist/build/pdf"];
+      if (pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
       }
-      statusEl.textContent = `Done: ${pdf.numPages} page(s) converted.`;
-      convertBtn.disabled = false;
-    });
+
+      const pdfInput = document.getElementById("pdfInput");
+      const pagesEl = document.getElementById("pages");
+      const convertBtn = document.getElementById("convertBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusEl = document.getElementById("status");
+
+      let selectedFile = null;
+      let renderedJpgs = [];
+
+      pdfInput.addEventListener("change", () => {
+        selectedFile = (pdfInput.files && pdfInput.files[0]) || null;
+        renderedJpgs = [];
+        pagesEl.innerHTML = "";
+        downloadBtn.disabled = true;
+
+        if (!selectedFile) {
+          convertBtn.disabled = true;
+          statusEl.textContent = "Select a PDF file to begin.";
+          return;
+        }
+
+        convertBtn.disabled = false;
+        statusEl.textContent = `Selected: ${selectedFile.name}`;
+      });
+
+      convertBtn.addEventListener("click", async () => {
+        if (!selectedFile || !pdfjsLib) return;
+        convertBtn.disabled = true;
+        downloadBtn.disabled = true;
+        renderedJpgs = [];
+        pagesEl.innerHTML = "";
+        statusEl.textContent = "Rendering PDF pages...";
+
+        try {
+          const buffer = await selectedFile.arrayBuffer();
+          const pdfDoc = await pdfjsLib.getDocument({ data: buffer }).promise;
+
+          for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+            const page = await pdfDoc.getPage(pageNum);
+            const viewport = page.getViewport({ scale: 1.8 });
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+
+            await page.render({ canvasContext: ctx, viewport }).promise;
+
+            const blob = await new Promise((resolve) =>
+              canvas.toBlob(resolve, "image/jpeg", 0.92)
+            );
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+            const fileName = `page-${pageNum}.jpg`;
+
+            renderedJpgs.push({ fileName, blob });
+
+            const card = document.createElement("div");
+            card.className = "page-card";
+            card.innerHTML = `<img src="${dataUrl}" alt="Page ${pageNum}" /><div>${fileName}</div>`;
+            pagesEl.appendChild(card);
+
+            statusEl.textContent = `Rendered ${pageNum} / ${pdfDoc.numPages} page(s)...`;
+          }
+
+          downloadBtn.disabled = renderedJpgs.length === 0;
+          statusEl.textContent = `Done: ${renderedJpgs.length} JPG page(s) ready.`;
+        } catch (err) {
+          console.error(err);
+          statusEl.textContent = "Failed to render PDF. Try another file.";
+        } finally {
+          convertBtn.disabled = false;
+        }
+      });
+
+      function saveBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      async function triggerExport() {
+        if (!renderedJpgs.length) return;
+        const baseName = (selectedFile?.name || "document").replace(/\.pdf$/i, "");
+
+        if (renderedJpgs.length === 1) {
+          saveBlob(renderedJpgs[0].blob, `${baseName}-page-1.jpg`);
+          return;
+        }
+
+        if (window.JSZip) {
+          const zip = new window.JSZip();
+          renderedJpgs.forEach((item) => zip.file(item.fileName, item.blob));
+          const zipBlob = await zip.generateAsync({ type: "blob" });
+          saveBlob(zipBlob, `${baseName}-jpg-pages.zip`);
+        } else {
+          renderedJpgs.forEach((item) => saveBlob(item.blob, `${baseName}-${item.fileName}`));
+        }
+      }
+
+      downloadBtn.addEventListener("click", () => {
+        if (!renderedJpgs.length) return;
+        if (typeof window.openDownloadWithAdGate === "function") {
+          window.openDownloadWithAdGate(triggerExport, 5);
+        } else {
+          triggerExport();
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        selectedFile = null;
+        renderedJpgs = [];
+        pdfInput.value = "";
+        pagesEl.innerHTML = "";
+        convertBtn.disabled = true;
+        downloadBtn.disabled = true;
+        statusEl.textContent = "Select a PDF file to begin.";
+      });
+    })();
   </script>
 </body>
 </html>
