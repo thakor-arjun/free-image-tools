@@ -3,43 +3,330 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Compress Image</title>
+  <title>Compress Image Free - THAKOR ARJUN</title>
   <style>
-    body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;background:#f8fafc}
-    .card{background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
-    button{padding:10px 18px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;margin-top:12px}
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p.sub { margin: 0 0 20px; color: #4b5563; font-size: 14px; }
+    .dropzone {
+      border: 2px dashed #9ca3af;
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+      background: #f9fafb;
+      cursor: pointer;
+      display: block;
+    }
+    .dropzone input { display: none; }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+      background: #f9fafb;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .controls label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+    select, input[type="range"] { width: 100%; }
+    select {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+    }
+    .results {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .item {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px;
+      background: #fff;
+      font-size: 12px;
+    }
+    .item img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .saved { color: #059669; font-weight: 700; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary { background: #111827; color: #fff; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-light { background: #e5e7eb; color: #111827; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status { margin-top: 14px; font-size: 13px; color: #374151; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 </head>
 <body>
-  <div class="card">
-    <h2>Compress Image</h2>
-    <input type="file" id="imgInput" accept="image/*" />
-    <label style="display:block;margin-top:12px">Quality: <span id="qVal">0.7</span>
-      <input type="range" id="quality" min="0.1" max="1" step="0.05" value="0.7" />
-    </label>
-    <button id="compress">Compress & Download</button>
-    <p id="info"></p>
+  <div class="wrap">
+    <div class="card">
+      <h1>Compress Image</h1>
+      <p class="sub">Reduce JPG, PNG, or WebP file size while keeping visual clarity.</p>
+
+      <label class="dropzone" for="imgInput">
+        <strong>Click to select images</strong><br />
+        <span style="font-size:12px;color:#6b7280;">Single or multiple images supported</span>
+        <input id="imgInput" type="file" accept="image/*" multiple />
+      </label>
+
+      <div class="controls">
+        <label>
+          <span>Quality: <strong id="qualityVal">75%</strong></span>
+          <input id="qualityRange" type="range" min="20" max="95" value="75" />
+        </label>
+        <label>
+          <span>Max Width</span>
+          <select id="maxWidthSelect">
+            <option value="0">Original width</option>
+            <option value="1920">1920 px (Full HD)</option>
+            <option value="1280" selected>1280 px (HD)</option>
+            <option value="800">800 px (Web)</option>
+          </select>
+        </label>
+        <label>
+          <span>Output Format</span>
+          <select id="formatSelect">
+            <option value="image/jpeg" selected>JPG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="results" class="results"></div>
+
+      <div class="actions">
+        <button id="compressBtn" class="btn-primary" type="button" disabled>Compress Images</button>
+        <button id="downloadBtn" class="btn-success" type="button" disabled>Download Compressed / ZIP</button>
+        <button id="clearBtn" class="btn-light" type="button">Reset</button>
+      </div>
+
+      <div id="status" class="status">Select images to begin.</div>
+    </div>
   </div>
+
+  <!-- Ad-Gate Modal -->
+  <div id="adGateModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.65);align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:420px;background:#ffffff;border-radius:14px;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+      <h3 style="margin:0 0 6px;font-size:18px;color:#111827;">Preparing your compressed image</h3>
+      <div id="adGateCountdown" style="font-size:14px;font-weight:700;color:#dc2626;margin-bottom:12px;">5s</div>
+      <div id="adSlotContainer" style="min-height:84px;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;margin-bottom:14px;display:flex;align-items:center;justify-content:center;background:#f8fafc;"></div>
+      <button id="adGateDownloadBtn" type="button" disabled style="width:100%;padding:12px 16px;border:0;border-radius:10px;background:#10b981;color:#ffffff;font-weight:700;font-size:15px;cursor:pointer;">
+        Please wait (5s)
+      </button>
+    </div>
+  </div>
+
+  <script src="ad-gate.js"></script>
   <script>
-    const q = document.getElementById('quality'), qVal = document.getElementById('qVal');
-    q.oninput = () => qVal.textContent = q.value;
-    document.getElementById('compress').addEventListener('click', () => {
-      const file = document.getElementById('imgInput').files[0]; if (!file) return alert('Image select karo.');
-      const img = new Image();
-      img.onload = () => {
-        const c = document.createElement('canvas');
-        c.width = img.width; c.height = img.height;
-        c.getContext('2d').drawImage(img, 0, 0);
-        c.toBlob(blob => {
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'compressed.jpg';
-          a.click();
-          document.getElementById('info').textContent = `Original: ${(file.size/1024).toFixed(1)} KB → Compressed: ${(blob.size/1024).toFixed(1)} KB`;
-        }, 'image/jpeg', parseFloat(q.value));
-      };
-      img.src = URL.createObjectURL(file);
-    });
+    (() => {
+      const imgInput = document.getElementById("imgInput");
+      const qualityRange = document.getElementById("qualityRange");
+      const qualityVal = document.getElementById("qualityVal");
+      const maxWidthSelect = document.getElementById("maxWidthSelect");
+      const formatSelect = document.getElementById("formatSelect");
+      const resultsEl = document.getElementById("results");
+      const compressBtn = document.getElementById("compressBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusEl = document.getElementById("status");
+
+      let selectedFiles = [];
+      let compressedItems = [];
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      qualityRange.addEventListener("input", () => {
+        qualityVal.textContent = `${qualityRange.value}%`;
+      });
+
+      imgInput.addEventListener("change", () => {
+        selectedFiles = Array.from(imgInput.files || []);
+        compressedItems = [];
+        downloadBtn.disabled = true;
+        resultsEl.innerHTML = "";
+
+        if (!selectedFiles.length) {
+          compressBtn.disabled = true;
+          statusEl.textContent = "Select images to begin.";
+          return;
+        }
+
+        compressBtn.disabled = false;
+        statusEl.textContent = `${selectedFiles.length} image(s) selected.`;
+      });
+
+      function loadImage(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            resolve(img);
+          };
+          img.onerror = (err) => {
+            URL.revokeObjectURL(url);
+            reject(err);
+          };
+          img.src = url;
+        });
+      }
+
+      compressBtn.addEventListener("click", async () => {
+        if (!selectedFiles.length) return;
+        compressBtn.disabled = true;
+        downloadBtn.disabled = true;
+        compressedItems = [];
+        resultsEl.innerHTML = "";
+        statusEl.textContent = "Compressing images...";
+
+        try {
+          const quality = Number(qualityRange.value) / 100;
+          const maxWidth = Number(maxWidthSelect.value);
+          const mimeType = formatSelect.value;
+          const ext = mimeType === "image/webp" ? "webp" : "jpg";
+
+          for (const file of selectedFiles) {
+            const img = await loadImage(file);
+            let targetW = img.naturalWidth || img.width;
+            let targetH = img.naturalHeight || img.height;
+
+            if (maxWidth > 0 && targetW > maxWidth) {
+              targetH = Math.round((targetH * maxWidth) / targetW);
+              targetW = maxWidth;
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext("2d");
+            if (mimeType === "image/jpeg") {
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, targetW, targetH);
+            }
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+
+            const blob = await new Promise((resolve) =>
+              canvas.toBlob(resolve, mimeType, quality)
+            );
+            const baseName = file.name.replace(/\.[^.]+$/, "") || "image";
+            const fileName = `${baseName}-compressed.${ext}`;
+            const pctSaved = Math.max(0, Math.round((1 - blob.size / file.size) * 100));
+
+            compressedItems.push({ fileName, blob });
+
+            const previewUrl = URL.createObjectURL(blob);
+            const card = document.createElement("div");
+            card.className = "item";
+            card.innerHTML = `
+              <img src="${previewUrl}" alt="" />
+              <div><strong>${fileName}</strong></div>
+              <div>${formatBytes(file.size)} → ${formatBytes(blob.size)}</div>
+              <div class="saved">Saved ~${pctSaved}%</div>
+            `;
+            resultsEl.appendChild(card);
+          }
+
+          downloadBtn.disabled = compressedItems.length === 0;
+          statusEl.textContent = `Compressed ${compressedItems.length} image(s).`;
+        } catch (err) {
+          console.error(err);
+          statusEl.textContent = "Compression failed. Try another image.";
+        } finally {
+          compressBtn.disabled = false;
+        }
+      });
+
+      function saveBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      async function triggerExport() {
+        if (!compressedItems.length) return;
+        if (compressedItems.length === 1) {
+          saveBlob(compressedItems[0].blob, compressedItems[0].fileName);
+          return;
+        }
+
+        if (window.JSZip) {
+          const zip = new window.JSZip();
+          compressedItems.forEach((item) => zip.file(item.fileName, item.blob));
+          const zipBlob = await zip.generateAsync({ type: "blob" });
+          saveBlob(zipBlob, "compressed-images.zip");
+        } else {
+          compressedItems.forEach((item) => saveBlob(item.blob, item.fileName));
+        }
+      }
+
+      downloadBtn.addEventListener("click", () => {
+        if (!compressedItems.length) return;
+        if (typeof window.openDownloadWithAdGate === "function") {
+          window.openDownloadWithAdGate(triggerExport, 5);
+        } else {
+          triggerExport();
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        selectedFiles = [];
+        compressedItems = [];
+        imgInput.value = "";
+        resultsEl.innerHTML = "";
+        compressBtn.disabled = true;
+        downloadBtn.disabled = true;
+        statusEl.textContent = "Select images to begin.";
+      });
+    })();
   </script>
 </body>
 </html>
