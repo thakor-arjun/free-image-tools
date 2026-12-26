@@ -1,55 +1,446 @@
-<script>
-  function buildPreviewRows() {
-    const table = document.querySelector("#previewTable, #resultTable, table");
-    if (!table) return [];
-    return [...table.querySelectorAll("tr")].map((tr) =>
-      [...tr.querySelectorAll("th, td")].map((td) => td.textContent.trim())
-    );
-  }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image to Excel Free - THAKOR ARJUN</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f4f5f7;
+      color: #111827;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 20px;
+      color: #dc2626;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+    }
+    nav {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    nav a {
+      text-decoration: none;
+      color: #111827;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.03em;
+    }
+    nav a:hover { color: #dc2626; }
+    main {
+      width: 100%;
+      max-width: 1080px;
+      margin: 36px auto;
+      padding: 0 20px 48px;
+      flex: 1;
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 42px);
+    }
+    .hero p {
+      margin: 0;
+      color: #4b5563;
+      font-size: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      text-align: center;
+    }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 16px;
+      padding: 16px 32px;
+    }
+    .btn-dark { background: #111827; color: #ffffff; }
+    .btn-light { background: #f3f4f6; color: #111827; border: 1px solid #d1d5db; }
+    .btn-green { background: #059669; color: #ffffff; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .preview-wrap {
+      margin-top: 20px;
+      display: none;
+    }
+    .preview-wrap img {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+    }
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .status {
+      margin-top: 18px;
+      font-weight: 600;
+      color: #059669;
+      min-height: 22px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+      display: none;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #059669;
+      transition: width 0.2s ease;
+    }
+    .table-panel {
+      margin-top: 24px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 20px;
+      display: none;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .table-title { font-weight: 700; font-size: 15px; }
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background: #f9fafb;
+      color: #374151;
+      font-weight: 700;
+      width: 56px;
+    }
+    td[contenteditable="true"]:focus {
+      outline: 2px solid #2563eb;
+      outline-offset: -2px;
+      background: #eff6ff;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #6b7280;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">THAKOR ARJUN</a>
+    <nav>
+      <a href="jpg-to-pdf.html">JPG TO PDF</a>
+      <a href="pdf-to-jpg.html">PDF TO JPG</a>
+      <a href="merge-pdf.html">MERGE PDF</a>
+      <a href="index.html">ALL TOOLS</a>
+    </nav>
+  </header>
 
-  function exportPreviewTableToXlsx() {
-    const rows = buildPreviewRows();
-    if (!rows.length) return;
+  <main>
+    <div class="hero">
+      <h1>Image to Excel</h1>
+      <p>Extract table data from images using browser OCR and export to .xlsx.</p>
+    </div>
 
-    if (typeof XLSX !== "undefined" && XLSX.utils && XLSX.writeFile) {
-      const wb = XLSX.utils.book_new();
-      const ws = XLSX.utils.aoa_to_sheet(rows);
-      XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
-      XLSX.writeFile(wb, "converted-table.xlsx");
-      return;
+    <div class="card">
+      <input type="file" id="fileInput" accept="image/*" hidden />
+      <button type="button" class="btn btn-primary" id="selectBtn">Select Image</button>
+
+      <div class="preview-wrap" id="previewWrap">
+        <img id="previewImg" alt="Uploaded image preview" />
+        <div id="fileName" style="margin-top: 8px; color: #4b5563; font-size: 13px;"></div>
+        <div class="actions">
+          <button type="button" class="btn btn-dark" id="convertBtn">Convert</button>
+          <button type="button" class="btn btn-light" id="resetBtn">Start Over</button>
+        </div>
+      </div>
+
+      <div class="status" id="statusText"></div>
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="table-panel" id="tablePanel">
+      <div class="table-header">
+        <div class="table-title" id="tableTitle">Extracted Table</div>
+        <div class="actions" style="margin-top: 0;">
+          <button type="button" class="btn btn-light" id="addRowBtn">+ Row</button>
+          <button type="button" class="btn btn-light" id="addColBtn">+ Col</button>
+          <button type="button" class="btn btn-dark" id="copyBtn">Copy Table</button>
+          <button type="button" class="btn btn-green" id="downloadXlsxBtn">Download .xlsx</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table id="previewTable">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer>THAKOR ARJUN • Free Browser-Based PDF &amp; Image Tools</footer>
+
+  <script src="ad-gate.js"></script>
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const selectBtn = document.getElementById("selectBtn");
+    const previewWrap = document.getElementById("previewWrap");
+    const previewImg = document.getElementById("previewImg");
+    const fileNameEl = document.getElementById("fileName");
+    const convertBtn = document.getElementById("convertBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const statusText = document.getElementById("statusText");
+    const progressBar = document.getElementById("progressBar");
+    const progressFill = document.getElementById("progressFill");
+    const tablePanel = document.getElementById("tablePanel");
+    const tableTitle = document.getElementById("tableTitle");
+    const previewTable = document.getElementById("previewTable");
+    const addRowBtn = document.getElementById("addRowBtn");
+    const addColBtn = document.getElementById("addColBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const downloadXlsxBtn = document.getElementById("downloadXlsxBtn");
+
+    let currentFile = null;
+
+    function colLetter(index) {
+      let s = "";
+      let n = index;
+      while (n >= 0) {
+        s = String.fromCharCode((n % 26) + 65) + s;
+        n = Math.floor(n / 26) - 1;
+      }
+      return s;
     }
 
-    // Fallback: CSV download if SheetJS didn't load
-    const csv = rows
-      .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
-      .join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "converted-table.csv";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
+    function renderGrid(rows) {
+      const safeRows = rows.length ? rows : [[""]];
+      const maxCols = Math.max(...safeRows.map((r) => r.length), 1);
 
-  document.addEventListener("DOMContentLoaded", () => {
-    const btn =
-      document.querySelector("#downloadXlsxBtn, [data-download-xlsx]") ||
-      [...document.querySelectorAll("button")].find((b) =>
-        /download\s*\.?xlsx/i.test(b.textContent)
+      const thead = previewTable.querySelector("thead");
+      const tbody = previewTable.querySelector("tbody");
+
+      thead.innerHTML =
+        "<tr><th>#</th>" +
+        Array.from({ length: maxCols }, (_, i) => `<th>${colLetter(i)}</th>`).join("") +
+        "</tr>";
+
+      tbody.innerHTML = safeRows
+        .map((row, rIdx) => {
+          const cells = Array.from({ length: maxCols }, (_, cIdx) => {
+            const val = (row[cIdx] || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            return `<td contenteditable="true">${val}</td>`;
+          }).join("");
+          return `<tr><th>${rIdx + 1}</th>${cells}</tr>`;
+        })
+        .join("");
+
+      tablePanel.style.display = "block";
+    }
+
+    function getGridRows() {
+      const trs = [...previewTable.querySelectorAll("tbody tr")];
+      return trs.map((tr) =>
+        [...tr.querySelectorAll("td")].map((td) => td.textContent.trim())
       );
+    }
 
-    if (!btn) return;
+    function parseOcrToRows(text) {
+      const lines = text
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
 
-    btn.addEventListener("click", (e) => {
+      if (!lines.length) return [["No text detected"]];
+
+      return lines.map((line) => {
+        if (line.includes("\t")) return line.split(/\t+/).map((s) => s.trim());
+        if (/\s{2,}/.test(line)) return line.split(/\s{2,}/).map((s) => s.trim());
+        return line.split(/\s+/);
+      });
+    }
+
+    function exportPreviewTableToXlsx() {
+      const rows = getGridRows();
+      if (!rows.length) return;
+
+      const baseName = currentFile
+        ? currentFile.name.replace(/\.[^.]+$/, "")
+        : "image-to-excel";
+
+      if (typeof XLSX !== "undefined" && XLSX.utils && XLSX.writeFile) {
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+        XLSX.writeFile(wb, `${baseName}.xlsx`);
+        return;
+      }
+
+      const csv = rows
+        .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${baseName}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    selectBtn.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      currentFile = file;
+      fileNameEl.textContent = file.name;
+      tableTitle.textContent = file.name;
+      previewImg.src = URL.createObjectURL(file);
+      previewWrap.style.display = "block";
+      statusText.textContent = "";
+      tablePanel.style.display = "none";
+    });
+
+    resetBtn.addEventListener("click", () => {
+      currentFile = null;
+      fileInput.value = "";
+      previewImg.src = "";
+      previewWrap.style.display = "none";
+      tablePanel.style.display = "none";
+      progressBar.style.display = "none";
+      progressFill.style.width = "0%";
+      statusText.textContent = "";
+    });
+
+    convertBtn.addEventListener("click", async () => {
+      if (!currentFile) return;
+      convertBtn.disabled = true;
+      progressBar.style.display = "block";
+      progressFill.style.width = "10%";
+      statusText.textContent = "Running OCR...";
+
+      try {
+        const result = await Tesseract.recognize(currentFile, "eng", {
+          logger: (m) => {
+            if (m.status === "recognizing text" && typeof m.progress === "number") {
+              progressFill.style.width = `${Math.round(m.progress * 100)}%`;
+            }
+          }
+        });
+        const rows = parseOcrToRows(result.data.text || "");
+        renderGrid(rows);
+        progressFill.style.width = "100%";
+        statusText.textContent = "Converted! You can copy or download .xlsx.";
+      } catch (err) {
+        statusText.textContent = "OCR failed. Please try another image.";
+        console.error(err);
+      } finally {
+        convertBtn.disabled = false;
+      }
+    });
+
+    addRowBtn.addEventListener("click", () => {
+      const rows = getGridRows();
+      const cols = Math.max(...rows.map((r) => r.length), 1);
+      rows.push(Array(cols).fill(""));
+      renderGrid(rows);
+    });
+
+    addColBtn.addEventListener("click", () => {
+      const rows = getGridRows();
+      const nextRows = rows.length ? rows.map((r) => [...r, ""]) : [[""]];
+      renderGrid(nextRows);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const rows = getGridRows();
+      const tsv = rows.map((r) => r.join("\t")).join("\n");
+      try {
+        await navigator.clipboard.writeText(tsv);
+        statusText.textContent = "Table copied to clipboard.";
+      } catch {
+        statusText.textContent = "Copy failed.";
+      }
+    });
+
+    downloadXlsxBtn.addEventListener("click", (e) => {
       e.preventDefault();
+      const filename = currentFile
+        ? `${currentFile.name.replace(/\.[^.]+$/, "")}.xlsx`
+        : "image-to-excel.xlsx";
+
       if (typeof window.openDownloadWithAdGate === "function") {
-        window.openDownloadWithAdGate(exportPreviewTableToXlsx, "converted-table.xlsx");
+        window.openDownloadWithAdGate(exportPreviewTableToXlsx, filename);
       } else {
         exportPreviewTableToXlsx();
       }
     });
-  });
-</script>
+  </script>
+</body>
+</html>
