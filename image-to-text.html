@@ -3,31 +3,240 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Image to Text (OCR)</title>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <title>Image to Text (OCR) Free - THAKOR ARJUN</title>
   <style>
-    body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;background:#f8fafc}
-    .card{background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
-    button{padding:10px 18px;border:0;border-radius:8px;background:#4f46e5;color:#fff;cursor:pointer;margin-top:12px}
-    textarea{width:100%;height:220px;margin-top:12px;padding:12px;border-radius:8px;border:1px solid #cbd5e1}
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p.sub { margin: 0 0 20px; color: #4b5563; font-size: 14px; }
+    .dropzone {
+      border: 2px dashed #9ca3af;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      background: #f9fafb;
+      cursor: pointer;
+      display: block;
+    }
+    .dropzone input { display: none; }
+    .preview {
+      margin-top: 16px;
+      max-height: 240px;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+      display: none;
+      border: 1px solid #e5e7eb;
+    }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    button, select {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    select {
+      background: #f3f4f6;
+      color: #111827;
+      border: 1px solid #d1d5db;
+    }
+    .btn-primary { background: #111827; color: #fff; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-light { background: #e5e7eb; color: #111827; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status { margin-top: 14px; font-size: 13px; color: #374151; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
-  <div class="card">
-    <h2>Image to Text (OCR)</h2>
-    <input type="file" id="imgInput" accept="image/*" />
-    <button id="run">Extract Text</button>
-    <p id="status"></p>
-    <textarea id="out" placeholder="Extracted text yahan aayega..."></textarea>
+  <div class="wrap">
+    <div class="card">
+      <h1>Image to Text (OCR)</h1>
+      <p class="sub">Extract editable text from screenshots, receipts, or scanned images.</p>
+
+      <label class="dropzone" for="imgInput">
+        <strong>Click to select an image</strong><br />
+        <span style="font-size:12px;color:#6b7280;">JPG, PNG, or WebP supported</span>
+        <input id="imgInput" type="file" accept="image/*" />
+      </label>
+
+      <img id="preview" class="preview" alt="Selected preview" />
+
+      <div class="actions">
+        <select id="langSelect">
+          <option value="eng" selected>English (eng)</option>
+          <option value="hin">Hindi (hin)</option>
+        </select>
+        <button id="extractBtn" class="btn-primary" type="button" disabled>Extract Text</button>
+        <button id="copyBtn" class="btn-light" type="button" disabled>Copy Text</button>
+        <button id="downloadBtn" class="btn-success" type="button" disabled>Download .TXT</button>
+        <button id="clearBtn" class="btn-light" type="button">Reset</button>
+      </div>
+
+      <textarea id="outputText" placeholder="Extracted text will appear here..."></textarea>
+
+      <div id="status" class="status">Select an image to begin.</div>
+    </div>
   </div>
+
+  <!-- Ad-Gate Modal -->
+  <div id="adGateModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.65);align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:420px;background:#ffffff;border-radius:14px;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+      <h3 style="margin:0 0 6px;font-size:18px;color:#111827;">Preparing your text file</h3>
+      <div id="adGateCountdown" style="font-size:14px;font-weight:700;color:#dc2626;margin-bottom:12px;">5s</div>
+      <div id="adSlotContainer" style="min-height:84px;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;margin-bottom:14px;display:flex;align-items:center;justify-content:center;background:#f8fafc;"></div>
+      <button id="adGateDownloadBtn" type="button" disabled style="width:100%;padding:12px 16px;border:0;border-radius:10px;background:#10b981;color:#ffffff;font-weight:700;font-size:15px;cursor:pointer;">
+        Please wait (5s)
+      </button>
+    </div>
+  </div>
+
+  <script src="ad-gate.js"></script>
   <script>
-    document.getElementById('run').onclick = async () => {
-      const f = document.getElementById('imgInput').files[0]; if (!f) return alert('Image select karo.');
-      document.getElementById('status').textContent = 'Processing...';
-      const { data } = await Tesseract.recognize(f, 'eng');
-      document.getElementById('out').value = data.text;
-      document.getElementById('status').textContent = 'Complete!';
-    };
+    (() => {
+      const imgInput = document.getElementById("imgInput");
+      const preview = document.getElementById("preview");
+      const langSelect = document.getElementById("langSelect");
+      const extractBtn = document.getElementById("extractBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const outputText = document.getElementById("outputText");
+      const statusEl = document.getElementById("status");
+
+      let selectedFile = null;
+      let baseFileName = "extracted-text";
+
+      imgInput.addEventListener("change", () => {
+        selectedFile = (imgInput.files && imgInput.files[0]) || null;
+        if (!selectedFile) {
+          preview.style.display = "none";
+          extractBtn.disabled = true;
+          statusEl.textContent = "Select an image to begin.";
+          return;
+        }
+        baseFileName = selectedFile.name.replace(/\.[^.]+$/, "") || "extracted-text";
+        preview.src = URL.createObjectURL(selectedFile);
+        preview.style.display = "block";
+        extractBtn.disabled = false;
+        statusEl.textContent = `Selected: ${selectedFile.name}`;
+      });
+
+      extractBtn.addEventListener("click", async () => {
+        if (!selectedFile || !window.Tesseract) return;
+        extractBtn.disabled = true;
+        statusEl.textContent = "Recognizing text...";
+
+        try {
+          const result = await window.Tesseract.recognize(selectedFile, langSelect.value, {
+            logger: (m) => {
+              if (m.status === "recognizing text" && typeof m.progress === "number") {
+                statusEl.textContent = `Recognizing text: ${Math.round(m.progress * 100)}%`;
+              }
+            }
+          });
+          const text = (result?.data?.text || "").trim();
+          outputText.value = text;
+          const hasText = text.length > 0;
+          copyBtn.disabled = !hasText;
+          downloadBtn.disabled = !hasText;
+          statusEl.textContent = hasText ? "Text extracted successfully." : "No text detected in image.";
+        } catch (err) {
+          console.error(err);
+          statusEl.textContent = "OCR failed. Try a clearer image.";
+        } finally {
+          extractBtn.disabled = false;
+        }
+      });
+
+      outputText.addEventListener("input", () => {
+        const hasText = outputText.value.trim().length > 0;
+        copyBtn.disabled = !hasText;
+        downloadBtn.disabled = !hasText;
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!outputText.value) return;
+        try {
+          await navigator.clipboard.writeText(outputText.value);
+          statusEl.textContent = "Copied text to clipboard.";
+        } catch {
+          outputText.select();
+          document.execCommand("copy");
+          statusEl.textContent = "Copied text.";
+        }
+      });
+
+      function triggerTxtDownload() {
+        const text = outputText.value;
+        if (!text) return;
+        const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${baseFileName}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      downloadBtn.addEventListener("click", () => {
+        if (!outputText.value.trim()) return;
+        if (typeof window.openDownloadWithAdGate === "function") {
+          window.openDownloadWithAdGate(triggerTxtDownload, 5);
+        } else {
+          triggerTxtDownload();
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        selectedFile = null;
+        imgInput.value = "";
+        preview.src = "";
+        preview.style.display = "none";
+        outputText.value = "";
+        extractBtn.disabled = true;
+        copyBtn.disabled = true;
+        downloadBtn.disabled = true;
+        statusEl.textContent = "Select an image to begin.";
+      });
+    })();
   </script>
 </body>
 </html>
